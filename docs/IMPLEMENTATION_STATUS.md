@@ -26,7 +26,7 @@
 
 ## Atualização da Fase 2 — Prompt 02
 
-**Estado:** implementação local concluída; testes, tipagem, lint, SAST, SCA e smoke test HTTP passaram. Commit/push ainda não realizados.
+**Estado:** concluída; commit assinado `2db3786` enviado para `feature/codex-review-gate`; SHA remoto verificado.
 
 | Tarefa | Estado | Dependências | Critério objetivo de aceite |
 |---|---|---|---|
@@ -40,7 +40,7 @@
 
 Revisão de licenças/lock: `uv.lock` resolve 80 pacotes; `pip-licenses` leu metadados de 76 distribuições instaladas, sem licenças desconhecidas. `certifi` declara MPL-2.0; alguns pacotes declaram licenças duplas. Isso é inventário técnico, não parecer jurídico. A licença do próprio projeto continua pendente de confirmação do titular.
 
-**Gates da Fase 2:** G0 **PASS**; G1 **PASS** (testes, lint, tipos, Bandit, pip-audit, lock, licença e scanner revisados; N/A real de integração documentado); G2 **pendente do commit/push**; G3 **pendente da verificação de SHA remoto**; G4 **N/A**.
+**Gates da Fase 2:** G0 **PASS**; G1 **PASS** (testes, lint, tipos, Bandit, pip-audit, lock, licença e scanner revisados; N/A real de integração documentado); G2 **PASS** (destino público autorizado e branch de trabalho conferidos; commit SSH assinado `2db3786`, push sem force); G3 **PASS para publicação** (fetch confirmou `HEAD` local e `origin/feature/codex-review-gate` em `2db378699721a68328f4c4b7c05dd696befaa67d`; checks CI N/A, pois não há workflow executável); G4 **N/A** (sem release).
 
 ## Escopo e método
 
@@ -81,7 +81,7 @@ No início da Etapa 00, PR #1 (`feature/phase-00-docs` → `main`) foi merged em
 |---|---|---|---|---|
 | 00 — Auditoria e preparação documental | Ler plano disponível; inventariar repo; registrar divergências I–XV; criar documentação e proteções; seguir `AGENTS.md` | **Merged; auditoria Codex pós-merge registrada, com exceção de sequência G3** | Revisão Codex/tooling aplicável; sem dependência de revisão humana independente por decisão do proprietário | Evidências e limitações registrados; cada prompt futuro tem revisão Codex e gates aplicáveis antes de commit assinado e push da branch de trabalho; PR não é padrão |
 | 01 — Fundação do repositório | Estrutura, `.dockerignore`, convenções e docs operacionais | **Concluída; commit assinado `095772a` enviado e SHA remoto confirmado** | Fase 00; decisão sobre organização e fluxo Git | Diretórios/arquivos úteis; proteção de segredos validada; sem inicializar aplicações das fases seguintes |
-| 02 — Backend e configuração | FastAPI, health endpoints, configuração e qualidade | **Implementação local pronta; smoke test e gates finais em andamento** | Fase 01; stack/versionamento; PostgreSQL/Redis Kali para integração real | Health liveness/ready verificáveis; produção falha sem configuração; testes, lint, tipo, SAST e SCA aprovados |
+| 02 — Backend e configuração | FastAPI, health endpoints, configuração e qualidade | **Concluída; commit assinado `2db3786` publicado e SHA remoto confirmado** | Fase 01; PostgreSQL/Redis Kali para integração real nas etapas de integração | Health liveness/ready verificáveis; produção falha sem configuração; testes, lint, tipo, SAST e SCA aprovados |
 | 03 — Persistência e IAM | PostgreSQL, migrations, autenticação, sessão, MFA e RBAC | Não iniciado | Fase 02; decisões de dados e chave | Migrations revisadas; testes negativos de autenticação/autorização aprovados |
 | 04 — Frontend | React, TypeScript, design system e cliente de API | Não iniciado | Contratos backend e decisões de UX | Build, lint, testes e controles client-side aprovados |
 | 05 — Infraestrutura/lab | Containers, redes, alvos e SSRF | Não iniciado; serviços Linux na VM Kali | Acesso e hardening da Kali; modelo de rede | Isolamento provado; serviços sem exposição indevida; testes de destino bloqueado aprovados |
