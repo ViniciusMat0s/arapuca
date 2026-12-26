@@ -28,6 +28,18 @@ Vault integration is a future deployment decision. The application does not conn
 
 Docker Secrets can provide files to a container at runtime; when container deployment is added, mount only the required secret files and set `AUTHLAB_SECRETS_DIR` to that mount. Do not bake secret files into an image. Docker Compose and service manifests are not part of this phase.
 
-## Local Windows run
+## Local native run (Windows, macOS, Linux)
 
-From `backend/`, run `uv sync --locked`, then `uv run uvicorn app.main:app --reload`. The process environment can set non-secret options directly. Keep service URLs out of command-line literals; use a protected local injection mechanism. Linux services and real PostgreSQL/Redis integration checks run in the authorized Kali VM.
+From `backend/`, run `uv sync --locked`, then `uv run uvicorn app.main:app --reload`. This Python application is designed to run natively on Windows and macOS as well as Linux; the current implementation session validated Windows only. The process environment can set non-secret options directly. Keep service URLs out of command-line literals; use a protected local injection mechanism. PostgreSQL and Redis may be remote or locally provisioned on the developer's supported OS. Kali is reserved for isolated Linux lab services and end-to-end checks when those lab components are implemented.
+
+## PostgreSQL schema (PROMPT 04)
+
+The application does not create or upgrade tables at startup. Install locked dependencies and inject `AUTHLAB_DATABASE_URL` through the protected runtime mechanism above. Alembic accepts PostgreSQL URLs through application settings. On the authorized Kali lab VM, provision a disposable PostgreSQL database and then run from `backend/`:
+
+```powershell
+uv sync --locked
+uv run alembic upgrade head
+uv run alembic current
+```
+
+For rollback validation, use only a disposable database and run `uv run alembic downgrade base`; this drops the schema. Never run downgrade against a database with data. The migration was upgraded and downgraded against disposable SQLite on Windows. This validates the migration lifecycle and rollback path, but does not prove PostgreSQL-specific behavior. Live PostgreSQL verification remains a tracked integration task; no Kali VM is required to develop or run the application itself.

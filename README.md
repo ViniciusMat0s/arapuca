@@ -276,11 +276,11 @@ The project uses the following technical references, among others:
 
 ### Development environment
 
-Development tools run on Windows natively; WSL is not part of the workflow. Linux services and real integration tests are intended to run in the authorized Kali lab VM. The backend foundation uses Python 3.12+ and `uv`; Node.js/npm and container tooling are for later phases.
+The application is intended to run natively on Windows, macOS, and Linux using platform-supported Python/Node tooling; WSL is not required for Windows development. Kali is reserved for isolated Linux lab services and later end-to-end lab integration. The backend foundation uses Python 3.12+ and `uv`; Node.js/npm and container tooling are for later phases.
 
 ### Current execution status
 
-This repository is being built prompt by prompt. The backend API foundation is available; PostgreSQL and Redis services, frontend, workers, and container orchestration have not been implemented. Follow [`backend/README.md`](backend/README.md) to run and validate the API. Its liveness endpoint works without services; readiness stays HTTP 503 until PostgreSQL and Redis are configured and reachable. Run Linux services and real integration checks only in the authorized Kali VM. The contribution workflow and broader test strategy are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
+This repository is being built prompt by prompt. The backend API foundation is available; PostgreSQL and Redis services, frontend, workers, and container orchestration have not been implemented. Follow [`backend/README.md`](backend/README.md) to run and validate the API on supported developer platforms. Its liveness endpoint works without services; readiness stays HTTP 503 until PostgreSQL and Redis are configured and reachable. Kali is reserved for isolated Linux lab services and later end-to-end checks; it is not the only supported runtime platform. The contribution workflow and broader test strategy are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
 
 When Linux services are added, run them only in the authorized Kali VM. Do not expose lab services to public networks or use real accounts or targets.
 

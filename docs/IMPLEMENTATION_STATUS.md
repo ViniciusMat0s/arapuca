@@ -147,3 +147,21 @@ No início da Etapa 00, PR #1 (`feature/phase-00-docs` → `main`) foi merged em
 - PR #1 foi merged; não havia checks nem review GitHub. A revisão Codex pós-merge constatou que o conteúdo desta etapa é documental, sem implementação de produto, e registrou as limitações acima.
 - `git check-ignore`: `.env`, `.env.local`, secrets, certificado PEM, SQLite, `.venv`, `node_modules`, `logs` e `dist` são ignorados; `.env.example` e `.env.dev.example` continuam permitidos.
 - A fase 00 está merged com exceção de sequência G3 registrada. A política de publicação direta e a Fase 1 estão publicadas em branch de trabalho. A Fase 1 não certifica segurança do produto.
+
+## PROMPT 04 — Persistência, identidade e autorização
+
+**Estado:** implementação local; sem commit/push nesta auditoria ainda. A migration inicial contém as 18 tabelas solicitadas e `role_permissions` (junção RBAC necessária). O modelo e os relacionamentos estão em `docs/DATA_MODEL.md`. Repositórios de listagem exigem predicado de autorização do serviço; há teste de FK, check, paginação, RBAC e rollback de transação.
+
+**Aceite local:** `uv run pytest -q` — 42 aprovados, cobertura 98,59%; migration Alembic upgrade/downgrade validada em SQLite descartável; Ruff, mypy de `app/`, Bandit e pip-audit passaram. PostgreSQL real não estava disponível; compatibilidade específica PostgreSQL segue pendente para a fase de integração.
+
+**Pendências:** verificar a migration em PostgreSQL descartável e validar macOS em máquina/CI correspondente. Não executar downgrade em base com dados. Propostas de ownership, compartilhamento, HMAC de tokens e armazenamento/retention de evidência permanecem abertas em `docs/DATA_MODEL.md`.
+
+### Revisão final / gates PROMPT 04
+
+- Testes Windows nativo: `uv run pytest -q` — **41 passed**, cobertura **98,59%**; Alembic upgrade/downgrade em SQLite temporário.
+- `ruff check .`: **PASS**. `mypy app`: **PASS**, 24 arquivos. `bandit -r app -q`: **PASS**, sem achados. `pip-audit -r` sobre export do `uv.lock`: **PASS**, sem vulnerabilidades conhecidas. `uv lock --check`: **PASS**.
+- Gitleaks 8.30.1 em fontes, migrations, manifests, lockfile e docs da etapa: **PASS**, nenhum segredo. Scan amplo da árvore local acusou itens no `.venv` ignorado (204); nenhum dos arquivos versionáveis da etapa acusou achados. Não stagei arquivos.
+- **G0 PASS. G1 PASS com pendências registradas:** migration e rollback passaram em SQLite descartável; PostgreSQL real e macOS não foram testados e permanecem pendentes para integração/plataforma. Essa lacuna não limita o runtime a Linux nem exige Kali para desenvolver a aplicação.
+- **G2 pendente até commit assinado e push. G3 N/A** (sem PR no fluxo vigente). **G4 N/A**, sem release. Base da branch `feature/codex-review-gate`: `814d1871b01576c0d055caf742a9968256559162`.
+
+Correção após a última inclusão de teste: o resultado final é **42 passed**, cobertura **98,59%**, e `ruff check .` passou novamente. Os checks Bandit/pip-audit/Gitleaks listados acima foram executados; não houve achados nas fontes nem no histórico Git (10 commits). PostgreSQL específico fica pendente para a fase de integração, conforme ADR-013.

@@ -42,3 +42,10 @@ Os requisitos abaixo derivam do plano mestre e são critérios futuros. Nenhum e
 ## Pendências para fechar os critérios
 
 Formalizar política de retenção; definir integração de Vault/KeyProvider e rotação; aprovar topologia Windows↔Kali e egress; selecionar autenticação de serviços; definir severidade e processo de exceções. Registrar decisões em `ADR.md` antes de adotar valores específicos.
+
+## Persistence additions (PROMPT 04)
+
+- Persist synthetic credentials and simulated session tokens only as one-way hashes; do not store plaintext credentials, token values, or key bytes.
+- Resolve object authorization in backend services. Repository list methods require an explicit authorization predicate; frontend filters are not a security boundary.
+- Keep audit metadata bounded and sanitized. Evidence content is external to relational rows and addressed by opaque storage reference plus digest.
+- Apply schema migrations explicitly. Review destructive downgrade SQL and use disposable databases for rollback validation.

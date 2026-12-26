@@ -92,3 +92,11 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 - **G3:** verificar após push que o SHA remoto corresponde ao commit revisado e registrar checks aplicáveis; PR só quando o proprietário solicitar. G4 continua exigido para release.
 - **PR #1:** foi merged antes desta decisão, sem review GitHub e sem checks. A revisão Codex desta etapa é pós-merge; registrar como exceção de sequência, sem reescrever o histórico.
 - **Aceite futuro:** revisão técnica concluída antes do commit, scans/testes aplicáveis registrados, commit assinado, push ao branch autorizado e G0–G4 rastreáveis sem PR/merge obrigatório.
+
+## ADR-012 — Modelo relacional inicial (proposta)
+
+Estado: proposta em implementação, aguardando validação em PostgreSQL descartável. UUID, RBAC por tabelas de junção e ownership por ambiente foram escolhidos para a migration inicial. `role_permissions` é uma tabela adicional necessária ao relacionamento pedido. A autorização inicial exige propriedade do ambiente e permissão correspondente; compartilhamento/tenant não foi decidido. Chaves permanecem fora do banco e apenas versões/referências são registradas. Rever após integração PostgreSQL na Kali.
+
+## ADR-013 — Plataformas de execução da aplicação
+
+Estado: direção aprovada pelo proprietário nesta etapa. A aplicação deverá executar nativamente em Windows e macOS além de Linux, conforme compatibilidade das dependências. WSL não é requisito. Kali é um ambiente de laboratório para serviços Linux isolados e validação end-to-end posterior; não é o único runtime suportado nem pré-requisito para desenvolvimento. A validação desta etapa foi feita em Windows; macOS ainda precisa ser verificado em CI ou máquina correspondente.
