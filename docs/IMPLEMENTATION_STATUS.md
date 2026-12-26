@@ -2,7 +2,7 @@
 
 **Data da auditoria:** 2026-12-26
 **Referência:** `Distributed_AuthLab_Plano_Mestre_Codex.md`, versão 1.0, Partes I a XIV (Parte XV não consta); gates complementados pelas instruções da Etapa 00 e pelo `AGENTS.md` existente
-**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompt 01 da Fase 1 foi commitado e enviado à branch `feature/codex-review-gate`; Prompt 02 implementa apenas a fundação HTTP e qualidade, sem funcionalidades de negócio.
+**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompts 01–02 foram publicados na branch `feature/codex-review-gate`; o Prompt 03 adiciona fontes de configuração/segredos e documentação operacional, sem autenticação de produto.
 
 ## Atualização da Fase 1 — Prompt 01
 
@@ -42,9 +42,24 @@ Revisão de licenças/lock: `uv.lock` resolve 80 pacotes; `pip-licenses` leu met
 
 **Gates da Fase 2:** G0 **PASS**; G1 **PASS** (testes, lint, tipos, Bandit, pip-audit, lock, licença e scanner revisados; N/A real de integração documentado); G2 **PASS** (destino público autorizado e branch de trabalho conferidos; commit SSH assinado `2db3786`, push sem force); G3 **PASS para publicação** (fetch confirmou `HEAD` local e `origin/feature/codex-review-gate` em `2db378699721a68328f4c4b7c05dd696befaa67d`; checks CI N/A, pois não há workflow executável); G4 **N/A** (sem release).
 
+## Atualização da Fase 2 — Prompt 03
+
+**Estado:** implementação local concluída; 36 testes, tipagem, lint, Bandit, SCA e validação de lock passaram; gates de publicação em andamento.
+
+| Tarefa | Estado | Dependências | Critério objetivo de aceite |
+|---|---|---|---|
+| Configuração por ambiente | `development`, `test`, `lab`, `staging`, `production`; lab/staging/production exigem URLs de banco e Redis | Variáveis `AUTHLAB_` | Defaults não secretos; configuração ausente/inválida falha conforme ambiente |
+| Segredos em runtime | `SecretStr`, entrada por ambiente ou arquivos Pydantic Settings no diretório montado por `AUTHLAB_SECRETS_DIR` | Provisionamento externo e permissões por ambiente | Valores não aparecem em repr, JSON, logs ou mensagens de validação; variáveis `VITE_*` ignoradas |
+| Exemplo e operação | `backend/.env.example` com apenas settings não secretos; `docs/DEPLOYMENT.md` documenta isolamento, precedence, Vault/Docker Secrets futuros | Nenhuma integração com Vault implantada | Nenhuma credencial real, nenhum `.env` local carregado; decisões futuras explicitadas |
+| Segurança | `SECURITY_REQUIREMENTS.md` atualizado com SEC-025 e estado parcial de SEC-005/011 | Revisão operacional futura | Controles testáveis, sem alegar store externo ou rotação implementada |
+
+Testes do backend: 36 passaram; cobertura 97,04%. Incluem ambientes, URL inválida sem echo, fonte de arquivos montados, precedência de env, rejeição de `VITE_*`, repr/JSON/log e diretório de segredos inválido. A integração Vault e os serviços reais PostgreSQL/Redis permanecem fora desta fase.
+
+**Gates do Prompt 03:** G0 **PASS**; G1 **PASS** (36 testes, lint, tipos, Bandit, pip-audit, URLs/erros redigidos, lock e scans de arquivos publicáveis); G2 **pendente do commit/push**; G3 **pendente do SHA remoto**; G4 **N/A**.
+
 ## Escopo e método
 
-Foram lidos integralmente o plano mestre e o README. A inspeção inicial incluiu árvore, histórico, configurações, dependências e ferramentas Windows. A atualização atual cobre Fase 2 e implementa somente infraestrutura HTTP, configuração fail-closed, health checks e qualidade; não implementa comportamento de negócio.
+Foram lidos integralmente o plano mestre e o README. A inspeção inicial incluiu árvore, histórico, configurações, dependências e ferramentas Windows. As atualizações atuais cobrem a fundação HTTP e a configuração segura por ambiente; não implementam comportamento de negócio.
 
 No início da Etapa 00, PR #1 (`feature/phase-00-docs` → `main`) foi merged em 2026-12-26. O commit de trabalho `4c596fc` tem assinatura SSH validada localmente; o merge de GitHub está em `2a0f006`. Naquele momento o PR público mostrava zero reviews e nenhum check configurado. O plano e `AGENTS.md` foram rastreados em `main`; mudanças posteriores de governança e Fases 1–2 estão na branch de trabalho.
 

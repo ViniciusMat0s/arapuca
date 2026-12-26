@@ -1,0 +1,33 @@
+# Deployment and runtime configuration
+
+This document describes the backend configuration boundary. It does not define a production topology or claim that PostgreSQL, Redis, Vault, or Docker deployment has been implemented.
+
+## Environments
+
+Use distinct credentials and secret-store paths for `development`, `test`, `lab`, `staging`, and `production`. Never reuse database or Redis credentials between environments.
+
+| Environment | Database/Redis settings | Notes |
+|---|---|---|
+| `development` | Optional | The API can start without services; readiness returns 503 until configured services answer. |
+| `test` | Optional | Unit and ASGI tests use synthetic settings and controlled dependency fakes. Do not point test runs at production. |
+| `lab` | Required | Use only the authorized Kali lab services and lab-specific credentials. |
+| `staging` | Required | Use credentials and data isolated from lab and production. |
+| `production` | Required | Startup validation fails if either URL is missing or invalid. |
+
+Set `AUTHLAB_ENVIRONMENT` to the selected environment. The accepted setting names are listed in [`backend/.env.example`](../backend/.env.example); it contains no secret values and is not loaded by the application. Pydantic Settings reads only `AUTHLAB_` process variables and mounted secret files. `VITE_*` variables are not a backend source.
+
+## Runtime secret sources
+
+Secrets can be injected as process environment variables or supplied as files in a mounted directory selected by `AUTHLAB_SECRETS_DIR`. For file injection, use files named `AUTHLAB_DATABASE_URL` and `AUTHLAB_REDIS_URL`, with each file containing one complete connection URL. The environment values take precedence over mounted files. Do not print these values or include them in shell history, command arguments, logs, diagnostics, source control, or images.
+
+The settings object stores connection URLs as `SecretStr`; validation messages use generic errors and hide input values. Each deployment must provision distinct values through its own protected mechanism. On Windows, protect local files with user-specific ACLs. On Kali/Linux, restrict mount permissions to the service account.
+
+## Vault and Docker Secrets
+
+Vault integration is a future deployment decision. The application does not connect to Vault and no Vault token or client is implemented. A deployment agent may retrieve a secret using its approved workload identity and inject it into the process or mount files before starting the application.
+
+Docker Secrets can provide files to a container at runtime; when container deployment is added, mount only the required secret files and set `AUTHLAB_SECRETS_DIR` to that mount. Do not bake secret files into an image. Docker Compose and service manifests are not part of this phase.
+
+## Local Windows run
+
+From `backend/`, run `uv sync --locked`, then `uv run uvicorn app.main:app --reload`. The process environment can set non-secret options directly. Keep service URLs out of command-line literals; use a protected local injection mechanism. Linux services and real PostgreSQL/Redis integration checks run in the authorized Kali VM.
