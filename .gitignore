@@ -35,6 +35,9 @@ service-account*.json
 *.backup
 *.bak
 *.sql.gz
+*dump*.sql
+dump/
+dumps/
 postgres-data/
 redis-data/
 

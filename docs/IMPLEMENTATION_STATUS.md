@@ -2,11 +2,31 @@
 
 **Data da auditoria:** 2026-12-26
 **Referência:** `Distributed_AuthLab_Plano_Mestre_Codex.md`, versão 1.0, Partes I a XIV (Parte XV não consta); gates complementados pelas instruções da Etapa 00 e pelo `AGENTS.md` existente
-**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; plataforma e funcionalidades de negócio ainda não implementadas.
+**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompt 01 da Fase 1 está sendo preparado nesta branch; plataforma e funcionalidades de negócio ainda não implementadas.
+
+## Atualização da Fase 1 — Prompt 01
+
+**Estado:** implementação documental concluída localmente; G1 aprovado e pronta para commit assinado e push.
+
+| Item | Estado | Dependências | Critério objetivo de aceite |
+|---|---|---|---|
+| Estrutura `backend/`, `frontend/`, `lab/`, `infrastructure/`, `docs/`, `scripts/`, `security/` e `.github/workflows/` | Implementada com README contextual em diretórios que ainda não têm código | Prompts das fases de implementação | Todos os caminhos existem e cada placeholder explica o escopo e por que não há aplicação ainda |
+| README de execução | Atualizado para o estado real | Nenhuma | Não apresenta comandos de aplicação/Compose como executáveis antes de existirem manifests; indica Windows nativo e Kali VM |
+| Segurança e contribuição | `SECURITY.md` e `CONTRIBUTING.md` criados | Confirmar canal privado antes de convidar relatos públicos | Escopo defensivo, branches, assinatura, gates e canal de divulgação sem inventar SLA ou contato |
+| Changelog | `CHANGELOG.md` criado | Releases futuras | Registra apenas mudanças desta fundação, sem afirmar release de produto |
+| Proteção de build context | `.dockerignore` criado; `.gitignore` existente preservado | Nenhuma | Env, segredos, chaves/certificados, dados, caches e builds excluídos; templates demonstrativos permitidos |
+| Templates `.env.example` | Não criados, pois não há variáveis de runtime definidas | Decisões de configuração das fases futuras | Nenhum nome de variável inventado ou segredo criado |
+| Testes de aplicação/lint/SAST/SCA/IaC | N/A nesta fase documental | Artefatos executáveis e ferramentas das fases futuras | Justificativa registrada; verificações documentais e scanner de segredos executados quando disponíveis |
+
+**Limite de escopo:** nenhuma aplicação, dependência, serviço, workflow de CI, Dockerfile ou Compose foi inicializado. Os documentos existentes de arquitetura, threat model, segurança, ADR e estratégia de testes foram preservados, sem duplicação.
+
+**Verificações do Prompt 01:** `git diff --check` e `git diff --cached --check` passaram; os diretórios requeridos foram confirmados no filesystem. `git check-ignore` confirmou exclusão de `.env`, `.env.local`, `secrets/`, chaves/certificados, SQLite, arquivos/diretórios de dump, `.venv`, `node_modules`, `dist` e logs; `.env.example` não é ignorado. Gitleaks 8.30.1 passou na árvore (`gitleaks dir --redact .`) e no diff staged (`gitleaks stdin --redact`), sem achados. Testes, lint, build, SAST, SCA, IaC e container scan são N/A: não há código, manifests, imagens ou infraestrutura. O executável Gitleaks não está no PATH e foi invocado pelo caminho do pacote WinGet.
+
+**Gates para esta mudança:** G0 **PASS** (branch, base, stage alheio e escopo conferidos); G1 **PASS para o conteúdo documental** (diff revisto, scanner sem achados e verificações aplicáveis passaram; testes de aplicação N/A justificados); G2 **em execução** (chave de assinatura carregada; commit e push da Fase 1 ainda pendentes); G3 **pendente** (confirmar SHA remoto depois do push; PR não é necessário pela política vigente); G4 **N/A** (sem release). A atualização de governança foi commitada e enviada separadamente como `3f8200c`.
 
 ## Escopo e método
 
-Foram lidos integralmente o plano mestre e o README. A inspeção incluiu árvore de arquivos, arquivos rastreados, `git status`, histórico recente, configurações presentes, dependências declaradas, diff do PR e ferramentas encontradas no Windows. Esta etapa altera apenas regras de revisão e documentação de estado; não implementa comportamento de produto.
+Foram lidos integralmente o plano mestre e o README. A inspeção incluiu árvore de arquivos, arquivos rastreados, `git status`, histórico recente, configurações presentes, dependências declaradas, diff do PR e ferramentas encontradas no Windows. Esta atualização adiciona somente fundação documental e estrutura; não implementa comportamento de produto.
 
 No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi merged em 2026-12-26. O commit de trabalho `4c596fc` tem assinatura SSH validada localmente; o merge de GitHub está em `2a0f006`. O PR público mostra zero reviews e nenhum check configurado. O plano e `AGENTS.md` agora estão rastreados em `main`; `AGENTS.md` está sendo ajustado em uma branch de política separada conforme decisão posterior do proprietário. Não há código, manifests de dependências, testes de aplicação, infraestrutura ou workflows.
 
@@ -41,8 +61,8 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 
 | Fase | Tarefas | Estado | Dependências | Aceite |
 |---|---|---|---|---|
-| 00 — Auditoria e preparação documental | Ler plano disponível; inventariar repo; registrar divergências I–XV; criar documentação e proteções; seguir `AGENTS.md` | **Merged; auditoria Codex pós-merge registrada, com exceção de sequência G3** | Revisor Codex/tooling aplicável; sem dependência de revisão humana independente por decisão do proprietário | Evidências e limitations registrados; cada prompt futuro tem revisão Codex antes do merge; checks aplicáveis executados ou N/A justificado |
-| 01 — Fundação do repositório | Estrutura, `.dockerignore`, convenções e docs operacionais | Não iniciado | Fase 00; decisão sobre organização e fluxo Git | Diretórios/arquivos úteis; proteção de segredos validada; sem inicializar aplicações das fases seguintes |
+| 00 — Auditoria e preparação documental | Ler plano disponível; inventariar repo; registrar divergências I–XV; criar documentação e proteções; seguir `AGENTS.md` | **Merged; auditoria Codex pós-merge registrada, com exceção de sequência G3** | Revisão Codex/tooling aplicável; sem dependência de revisão humana independente por decisão do proprietário | Evidências e limitações registrados; cada prompt futuro tem revisão Codex e gates aplicáveis antes de commit assinado e push da branch de trabalho; PR não é padrão |
+| 01 — Fundação do repositório | Estrutura, `.dockerignore`, convenções e docs operacionais | **Implementação documental pronta localmente; G1 aprovado; commit/push pendentes** | Fase 00; decisão sobre organização e fluxo Git | Diretórios/arquivos úteis; proteção de segredos validada; sem inicializar aplicações das fases seguintes |
 | 02 — Backend e configuração | FastAPI, health endpoints, configuração e qualidade | Não iniciado | Fase 01; stack/versionamento | Health liveness/ready verificáveis; falha segura; testes, lint e tipos aprovados |
 | 03 — Persistência e IAM | PostgreSQL, migrations, autenticação, sessão, MFA e RBAC | Não iniciado | Fase 02; decisões de dados e chave | Migrations revisadas; testes negativos de autenticação/autorização aprovados |
 | 04 — Frontend | React, TypeScript, design system e cliente de API | Não iniciado | Contratos backend e decisões de UX | Build, lint, testes e controles client-side aprovados |
@@ -81,7 +101,7 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 - Cada prompt é uma unidade: revisão Codex e verificações aplicáveis; commit assinado; push ao branch de trabalho linear já autorizado; confirmação do SHA remoto. PR/merge não são obrigatórios.
 - A branch de trabalho não substitui `main`; esta decisão não autoriza push direto para `main`/`develop` nem bypass de proteções.
 - Se a chave pedir passphrase que não possa ser fornecida interativamente pelo proprietário, ou se assinatura/push/scans falharem, Codex mantém as alterações locais e marca o gate BLOCKED.
-- A política Codex-review inicial está commitada e enviada na branch `feature/codex-review-gate` (`d6d8750`, assinatura SSH válida). A atualização seguinte, que elimina PR/merge do fluxo normal, está em quatro arquivos staged; scans Gitleaks do diretório, stage e histórico passaram com exit code 0; `git diff --cached --check` passou. Ainda não houve commit/push dessa atualização. A configuração SSH de assinatura existe, mas o agente não tinha chave carregada na checagem; um proprietário precisa desbloquear a chave no agente para permitir assinatura automatizada sem expor a passphrase ao Codex.
+- A política Codex-review inicial (`d6d8750`) e a atualização de publicação direta (`3f8200c`) estão commitadas, assinadas e enviadas na branch `feature/codex-review-gate`. Foi necessário selecionar o `ssh-keygen.exe` nativo do Windows (`C:/Windows/System32/OpenSSH/ssh-keygen.exe`), porque a tentativa inicial com o programa default não consumiu a chave carregada no agent. A chave pública carregada e a assinatura do commit foram verificadas; o push de `3f8200c` foi aceito pelo remoto. A Fase 1 permanece separada e está pronta para seu commit.
 
 ## Verificações desta fase
 
@@ -93,4 +113,4 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 - Gitleaks 8.30.1: scans de diretório, diff staged e histórico passaram com exit code 0; saída mantida redigida.
 - PR #1 foi merged; não havia checks nem review GitHub. A revisão Codex pós-merge constatou que o conteúdo desta etapa é documental, sem implementação de produto, e registrou as limitações acima.
 - `git check-ignore`: `.env`, `.env.local`, secrets, certificado PEM, SQLite, `.venv`, `node_modules`, `logs` e `dist` são ignorados; `.env.example` e `.env.dev.example` continuam permitidos.
-- A fase 00 está merged com exceção de sequência G3 registrada. A mudança de política desta execução está local e staged; não conclui a Fase 01 nem certifica segurança do produto.
+- A fase 00 está merged com exceção de sequência G3 registrada. A política de publicação direta está publicada em branch de trabalho. A Fase 1 não certifica segurança do produto.

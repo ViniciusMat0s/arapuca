@@ -274,65 +274,15 @@ The project uses the following technical references, among others:
 
 ## Development environment
 
-### Planned requirements
+### Development environment
 
-- Windows 11 with WSL2, or a compatible Linux environment.
-- Docker Desktop or Docker Engine with Docker Compose.
-- Python and the `uv` package manager.
-- Node.js and npm.
-- Git.
+Development tools run on Windows natively; WSL is not part of the workflow. Linux services and real integration tests are intended to run in the authorized Kali lab VM. Git is required for this repository. Python/`uv`, Node.js/npm, and a container engine are introduced and pinned by their later implementation phases; they are not required to validate the documentation-only foundation currently present.
 
-### Local services
+### Current execution status
 
-| Service | Purpose |
-|---|---|
-| FastAPI Backend | API and business logic |
-| React Frontend | Web interface |
-| PostgreSQL | Persistence |
-| Redis | Queues and distributed-execution support |
-| Celery Workers | Asynchronous processing |
+This repository is being built prompt by prompt. At this foundation stage there are no backend or frontend manifests, container definitions, or runnable services, so application startup commands are not available yet. Do not run the planned FastAPI, React, PostgreSQL, Redis, or worker workflows until their later phases add and document the corresponding files. The repository's current checks and contribution workflow are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
 
-### Startup
-
-The commands below describe the planned development workflow. They depend on the implementation of the corresponding files, services, and configuration.
-
-```powershell
-# Infrastructure
-docker compose config
-docker compose build
-docker compose up -d
-docker compose ps
-```
-
-Backend:
-
-```powershell
-cd backend
-uv sync --locked
-uv run uvicorn app.main:app --reload
-```
-
-Frontend:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-To inspect service logs:
-
-```powershell
-docker compose logs --tail=100
-```
-
-To stop the services:
-
-```powershell
-docker compose down
-```
-
-> **Warning:** do not use `docker compose down -v` during normal development. This option removes volumes and may delete persistent data.
+When Linux services are added, run them only in the authorized Kali VM. Do not expose lab services to public networks or use real accounts or targets.
 
 ---
 

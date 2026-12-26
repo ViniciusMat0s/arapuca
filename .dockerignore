@@ -1,0 +1,74 @@
+# Repository metadata and local editor state
+.git
+.github
+.vscode
+.idea
+.vs
+
+# Environment files and secret material
+.env
+.env.*
+!.env.example
+secrets/
+secret/
+vault/
+**/*credentials*.json
+**/*secret*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.p7b
+**/*.p7c
+**/*.cer
+**/*.crt
+**/*.der
+**/*.jks
+**/*.keystore
+**/*.ppk
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+htmlcov/
+
+# Node and frontend artifacts
+node_modules/
+dist/
+build/
+coverage/
+.next/
+.vite/
+
+# Local data, logs, temporary files, and tool caches
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+*.dump
+*.backup
+*.bak
+*dump*.sql
+*.sql.gz
+dump/
+dumps/
+postgres-data/
+redis-data/
+logs/
+*.log
+tmp/
+temp/
+.cache/
+.terraform/
+
+# OS noise
+.DS_Store
+Thumbs.db
+Desktop.ini
