@@ -165,3 +165,9 @@ No início da Etapa 00, PR #1 (`feature/phase-00-docs` → `main`) foi merged em
 - **G2 pendente até commit assinado e push. G3 N/A** (sem PR no fluxo vigente). **G4 N/A**, sem release. Base da branch `feature/codex-review-gate`: `814d1871b01576c0d055caf742a9968256559162`.
 
 Correção após a última inclusão de teste: o resultado final é **42 passed**, cobertura **98,59%**, e `ruff check .` passou novamente. Os checks Bandit/pip-audit/Gitleaks listados acima foram executados; não houve achados nas fontes nem no histórico Git (10 commits). PostgreSQL específico fica pendente para a fase de integração, conforme ADR-013.
+
+### Publicação PROMPT 04 — resultado final
+
+- Commit assinado `1077f980b2f32068549563640cd27d22926f9324` enviado à branch `feature/codex-review-gate` no remoto autorizado `origin` (`ViniciusMat0s/arapuca`). Verificação posterior confirmou HEAD local e remoto no mesmo SHA.
+- G2: **PASS**. G3: **PASS** para o fluxo direto vigente; nenhum PR criado e não há CI ativo para esta etapa. G4: **N/A**, nenhuma release.
+- A aplicação deve rodar em Windows/macOS/Linux; esta etapa foi executada em Windows. A validação PostgreSQL real e a validação macOS seguem pendentes para integração/plataforma; não são alegadas como aprovadas.
