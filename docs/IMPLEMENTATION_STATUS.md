@@ -2,7 +2,7 @@
 
 **Data da auditoria:** 2026-12-26
 **Referência:** `Distributed_AuthLab_Plano_Mestre_Codex.md`, versão 1.0, Partes I a XIV (Parte XV não consta); gates complementados pelas instruções da Etapa 00 e pelo `AGENTS.md` existente
-**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompt 01 da Fase 1 foi commitado e enviado à branch `feature/codex-review-gate`; plataforma e funcionalidades de negócio ainda não implementadas.
+**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompt 01 da Fase 1 foi commitado e enviado à branch `feature/codex-review-gate`; Prompt 02 implementa apenas a fundação HTTP e qualidade, sem funcionalidades de negócio.
 
 ## Atualização da Fase 1 — Prompt 01
 
@@ -24,11 +24,29 @@
 
 **Gates para esta mudança:** G0 **PASS** (branch, base, stage alheio e escopo conferidos); G1 **PASS** (diff revisado, Gitleaks sem achados e verificações aplicáveis passaram; testes de aplicação N/A justificados); G2 **PASS** (destino e histórico verificados; commit assinado `095772a` enviado sem force push); G3 **PASS para publicação** (fetch confirmou `HEAD` local e `origin/feature/codex-review-gate` em `095772afa860dfdc8334ff6dd24716148de49c94`; checks CI N/A porque não há workflow ativo; PR não é necessário pela política vigente); G4 **N/A** (sem release). A atualização de governança foi commitada e enviada separadamente como `3f8200c`.
 
+## Atualização da Fase 2 — Prompt 02
+
+**Estado:** implementação local concluída; testes, tipagem, lint, SAST, SCA e smoke test HTTP passaram. Commit/push ainda não realizados.
+
+| Tarefa | Estado | Dependências | Critério objetivo de aceite |
+|---|---|---|---|
+| Camadas FastAPI e health | Implementadas em `app/`; liveness não acessa serviços; readiness consulta PostgreSQL async e Redis com timeout | Python 3.12+, SQLAlchemy/asyncpg e Redis | Rotas de health testadas; readiness só responde pronto quando ambas as dependências passam |
+| Configuração e HTTP | `AUTHLAB_` via ambiente, produção exige URLs válidas; erros sanitizados; CORS por allowlist; OpenAPI só em development | Valores de ambiente fornecidos fora do Git | Configuração inválida falha; nenhuma URL/stack/input sensível aparece na resposta |
+| Estrutura futura | Pacotes para modelos, schemas, services, audit, engines, orchestrator, workers, analyzers e reporting; sem comportamento fictício | Fases de produto correspondentes | Limites explícitos e nenhum motor/campanha/login implementado |
+| Ferramentas e lockfile | `pyproject.toml` e `uv.lock` para Python 3.12+; dependências de teste e segurança declaradas | `uv` e índice de pacotes | `uv sync --locked` e `uv lock --check` passam; dependências fixas no lock |
+| Segurança de dependências | pytest atualizado para faixa sem advisory detectado; pip-audit passa | SCA via pip-audit | Nenhuma vulnerabilidade conhecida no ambiente resolvido |
+
+`pytest`: 19 passaram; cobertura 98,29% (mínimo configurado 80%). Ruff, mypy, Bandit e pip-audit passaram. Smoke test com Uvicorn: `/health/live` retornou 200; `/health/ready` retornou 503 seguro sem serviços configurados. A prontidão foi testada com dependências simuladas para os caminhos positivo, falha e timeout; integração real PostgreSQL/Redis na VM Kali permanece pendente. O scan completo do diretório reportou 204 achados redigidos, todos sob `backend/.venv` ignorado; scans isolados de `backend/app`, `backend/tests` e histórico Git não encontraram achados. Celery não foi adicionado porque ainda não há fila/worker a executar; cryptography e Argon2 estão declarados por fazerem parte explícita da stack solicitada, embora os recursos de criptografia/autenticação permaneçam para fases posteriores.
+
+Revisão de licenças/lock: `uv.lock` resolve 80 pacotes; `pip-licenses` leu metadados de 76 distribuições instaladas, sem licenças desconhecidas. `certifi` declara MPL-2.0; alguns pacotes declaram licenças duplas. Isso é inventário técnico, não parecer jurídico. A licença do próprio projeto continua pendente de confirmação do titular.
+
+**Gates da Fase 2:** G0 **PASS**; G1 **PASS** (testes, lint, tipos, Bandit, pip-audit, lock, licença e scanner revisados; N/A real de integração documentado); G2 **pendente do commit/push**; G3 **pendente da verificação de SHA remoto**; G4 **N/A**.
+
 ## Escopo e método
 
-Foram lidos integralmente o plano mestre e o README. A inspeção incluiu árvore de arquivos, arquivos rastreados, `git status`, histórico recente, configurações presentes, dependências declaradas, diff do PR e ferramentas encontradas no Windows. Esta atualização adiciona somente fundação documental e estrutura; não implementa comportamento de produto.
+Foram lidos integralmente o plano mestre e o README. A inspeção inicial incluiu árvore, histórico, configurações, dependências e ferramentas Windows. A atualização atual cobre Fase 2 e implementa somente infraestrutura HTTP, configuração fail-closed, health checks e qualidade; não implementa comportamento de negócio.
 
-No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi merged em 2026-12-26. O commit de trabalho `4c596fc` tem assinatura SSH validada localmente; o merge de GitHub está em `2a0f006`. O PR público mostra zero reviews e nenhum check configurado. O plano e `AGENTS.md` agora estão rastreados em `main`; `AGENTS.md` está sendo ajustado em uma branch de política separada conforme decisão posterior do proprietário. Não há código, manifests de dependências, testes de aplicação, infraestrutura ou workflows.
+No início da Etapa 00, PR #1 (`feature/phase-00-docs` → `main`) foi merged em 2026-12-26. O commit de trabalho `4c596fc` tem assinatura SSH validada localmente; o merge de GitHub está em `2a0f006`. Naquele momento o PR público mostrava zero reviews e nenhum check configurado. O plano e `AGENTS.md` foram rastreados em `main`; mudanças posteriores de governança e Fases 1–2 estão na branch de trabalho.
 
 ### Legenda
 
@@ -42,7 +60,7 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 | Parte | Escopo do plano | Estado real | Dependências | Critério objetivo de aceite da fase |
 |---|---|---|---|---|
 | I | Preparação do ambiente e repositório | **Em preparação**; ferramentas não configuradas no repo; instrução atual substitui WSL por Windows nativo e VM Kali | Definir versões suportadas; Git; Python/uv e Node/npm no Windows; acesso autorizado à VM Kali para Linux | Estrutura e proteções documentadas; ferramentas/versões registradas; nenhum segredo rastreado; comandos Windows e Kali distinguíveis e reproduzíveis |
-| II | Arquitetura e backend | **Não iniciado** | Decisões de API/configuração; runtime Python; dependências fixadas | API mínima e configuração fail-closed implementadas, lint/typecheck/testes aprovados conforme plano |
+| II | Arquitetura e backend | **Base FastAPI/health/config implementada na Fase 2; sem lógica de negócio** | PostgreSQL/Redis da VM Kali para integração real; fases posteriores para modelos e domínio | Health e configuração testados; lint/typecheck/SAST/SCA aprovados; integração real documentada como pendente |
 | III | Frontend | **Não iniciado** | Contratos da API, Node/npm, escolha de versões e lockfile | Aplicação React/TypeScript construída, lint e testes aprovados, sem segredos client-side |
 | IV | Infraestrutura e isolamento | **Não iniciado; execução Linux na Kali** | VM Kali, runtime/container engine nela, topologia e política de rede aprovadas | Compose validado na Kali; workers/lab isolados; alvos internos allowlist; testes demonstram ausência de rota externa |
 | V | Motores de auditoria | **Não iniciado** | Backend, alvos autorizados, ambiente sintético e contratos | Somente cenários benignos pré-definidos; testes de limite, sanitização e classificação aprovados; sem técnicas excluídas na seção 1.2 |
@@ -63,7 +81,7 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 |---|---|---|---|---|
 | 00 — Auditoria e preparação documental | Ler plano disponível; inventariar repo; registrar divergências I–XV; criar documentação e proteções; seguir `AGENTS.md` | **Merged; auditoria Codex pós-merge registrada, com exceção de sequência G3** | Revisão Codex/tooling aplicável; sem dependência de revisão humana independente por decisão do proprietário | Evidências e limitações registrados; cada prompt futuro tem revisão Codex e gates aplicáveis antes de commit assinado e push da branch de trabalho; PR não é padrão |
 | 01 — Fundação do repositório | Estrutura, `.dockerignore`, convenções e docs operacionais | **Concluída; commit assinado `095772a` enviado e SHA remoto confirmado** | Fase 00; decisão sobre organização e fluxo Git | Diretórios/arquivos úteis; proteção de segredos validada; sem inicializar aplicações das fases seguintes |
-| 02 — Backend e configuração | FastAPI, health endpoints, configuração e qualidade | Não iniciado | Fase 01; stack/versionamento | Health liveness/ready verificáveis; falha segura; testes, lint e tipos aprovados |
+| 02 — Backend e configuração | FastAPI, health endpoints, configuração e qualidade | **Implementação local pronta; smoke test e gates finais em andamento** | Fase 01; stack/versionamento; PostgreSQL/Redis Kali para integração real | Health liveness/ready verificáveis; produção falha sem configuração; testes, lint, tipo, SAST e SCA aprovados |
 | 03 — Persistência e IAM | PostgreSQL, migrations, autenticação, sessão, MFA e RBAC | Não iniciado | Fase 02; decisões de dados e chave | Migrations revisadas; testes negativos de autenticação/autorização aprovados |
 | 04 — Frontend | React, TypeScript, design system e cliente de API | Não iniciado | Contratos backend e decisões de UX | Build, lint, testes e controles client-side aprovados |
 | 05 — Infraestrutura/lab | Containers, redes, alvos e SSRF | Não iniciado; serviços Linux na VM Kali | Acesso e hardening da Kali; modelo de rede | Isolamento provado; serviços sem exposição indevida; testes de destino bloqueado aprovados |
