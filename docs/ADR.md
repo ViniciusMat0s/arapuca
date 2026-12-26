@@ -1,0 +1,84 @@
+# Registro de decisões arquiteturais (ADR)
+
+Este arquivo registra contexto e estado das decisões. **Proposta não significa aprovação.** Decisões só mudam para “Aceita” quando houver responsável, data, alternativas avaliadas e consequência registrada. Nenhuma decisão técnica listada abaixo está aprovada apenas por aparecer no plano.
+
+## ADR-000 — Desenvolvimento Windows nativo e serviços na VM Kali
+
+- **Estado:** Premissa operacional vigente (instrução do projeto, 2026-12-26); detalhes de implementação pendentes.
+- **Contexto:** O plano original assume WSL2/Docker Desktop, mas a instrução vigente determina Windows nativo sem WSL e execução de serviços Linux/integração real na VM Kali.
+- **Direção:** Ferramentas de desenvolvimento e edição permanecem no Windows; serviços Linux e integração real rodam na VM Kali.
+- **A decidir:** transporte/orquestração até Kali, exposição de portas, autenticação, firewall, redes e localização de dados.
+- **Consequência:** comandos `wsl --install` e pressupostos de serviço local devem ser substituídos ou rotulados como incompatíveis; não alegar isolamento sem prova de rede.
+
+## ADR-001 — Separação modular API, persistência, fila e workers
+
+- **Estado:** Proposta, derivada do plano.
+- **Contexto:** O plano descreve FastAPI, PostgreSQL, Redis/Celery, frontend React e workers isolados.
+- **Proposta:** manter API como autoridade de autorização e workers como executores limitados de tarefas previamente validadas.
+- **Alternativas/questões:** necessidade real de Celery, autenticação entre serviços, contrato da fila, retries, idempotência, DLQ e cancelamento não foram decididos.
+- **Aceite:** ADR revisado após requisitos de concorrência e modelo de falhas; contrato testável antes de implementar workers.
+
+## ADR-002 — Identificador interno e allowlist de alvos
+
+- **Estado:** Proposta de segurança de alta prioridade, consistente com o plano.
+- **Proposta:** tarefa recebe ID interno de alvo; API e worker revalidam cadastro, estado, protocolo, porta e escopo. Não aceitar URL arbitrária.
+- **Questões:** fonte de resolução, DNS pinning, IPv4/IPv6, redirects, política de destino privado/público e mudança de IP precisam de especificação.
+- **Aceite:** testes negativos de SSRF, rebinding simulado e redirects proibidos; isolamento real validado na Kali.
+
+## ADR-003 — Sessão administrativa e MFA
+
+- **Estado:** Proposta, ainda não implementada.
+- **Proposta:** Argon2id, sessões opacas server-side, cookies HttpOnly/Secure/SameSite, CSRF e MFA para administradores; evitar JWT longo em localStorage.
+- **Questões:** duração absoluta/inativa, bootstrap de administrador, TOTP/recovery, proteção contra abuso e UX de recuperação.
+- **Aceite:** requisitos revistos contra ASVS aplicável e suíte negativa implementada.
+
+## ADR-004 — Proteção e gestão de chaves
+
+- **Estado:** Pendente de decisão.
+- **Contexto:** O plano propõe AES-256-GCM e envelope encryption, mas não escolhe KMS/secret store.
+- **Proposta:** chave mestra fora do banco, frontend, Git, logs e imagens; interface KeyProvider antes de integração concreta.
+- **Questões:** Vault versus serviço disponível, backup/recuperação, rotação, identidade de serviço e operação offline na Kali.
+- **Aceite:** provedor e threat model aprovados; plano de rotação/restauração testado.
+
+## ADR-005 — Persistência, retenção e ambientes
+
+- **Estado:** Pendente de decisão.
+- **Proposta do plano:** PostgreSQL e separação development/staging/production; persistir apenas dados necessários.
+- **Questões:** residência dos dados, períodos de retenção/exclusão, backup, dados de teste e se staging/produção fazem parte do escopo inicial.
+- **Aceite:** classificação de dados e `DATA_RETENTION.md` aprovados antes de armazenar evidências sensíveis.
+
+## ADR-006 — Frontend/API e configuração de origem
+
+- **Estado:** Pendente de decisão.
+- **Contexto:** exemplo usa `credentials: same-origin`, porém o Compose não define proxy; README não determina origem final.
+- **Proposta:** preferir same-origin/reverse proxy se suportado pela implantação, para reduzir superfície de CORS; sem decisão final.
+- **Aceite:** topologia e CSP/CORS/CSRF documentados e testados no ambiente escolhido.
+
+## ADR-007 — Versões, lockfiles e cadeia de suprimentos
+
+- **Estado:** Pendente de decisão.
+- **Contexto:** plano nomeia stacks e exemplos de tags, sem arquivos de dependência. CI alerta que Actions devem usar SHAs verificados.
+- **Questões:** matriz de versões Python/Node, estratégia de atualização, pin de imagens/digests e ferramentas obrigatórias.
+- **Aceite:** manifests e lockfiles reproduzíveis; imagens/releases verificáveis; atualizações com responsável e processo.
+
+## ADR-008 — CI, branches e licença
+
+- **Estado:** Pendente de decisão.
+- **Contexto:** README não define licença; plano sugere branches e GitHub Actions, mas repo não tem workflows nem política de proteção configurada.
+- **Questões:** host CI, branch protection, revisão obrigatória, licença e canal privado de vulnerabilidades.
+- **Aceite:** decisões aprovadas antes de publicação ou automação que dependa delas.
+
+## ADR-009 — Licença proposta
+
+- **Estado:** Proposta sujeita à confirmação do titular dos direitos; não aprovada.
+- **Proposta:** avaliar Apache-2.0 para distribuição pública.
+- **Contexto:** README informa que licença ainda não foi definida; o repositório não contém `LICENSE`.
+- **Risco/limite:** autoria, contribuições prévias e autoridade para licenciar não foram verificadas. Não adicionar o arquivo de licença nem afirmar que o projeto é Apache-2.0 até confirmação documentada.
+- **Aceite:** confirmação do titular e revisão de contribuições/direitos; então atualizar README, licença e política de contribuição.
+
+## ADR-010 — Bootstrap do primeiro administrador
+
+- **Estado:** Proposta; decisão de mecanismo pendente.
+- **Requisito:** inicialização única e explícita, sem credenciais padrão ou segredo embutido. Um segredo deve ser fornecido fora do repositório, usado de forma controlada, não registrado em logs e invalidado/removido após bootstrap. A criação deve gerar evento de auditoria.
+- **Alternativas a avaliar:** comando CLI executado por operador local versus fluxo administrativo protegido de primeira inicialização. Não escolher até revisar o threat model e a operação Windows/Kali.
+- **Aceite:** procedimento testado em ambiente descartável, replay negado, segredo ausente/inválido falha fechado e trilha auditável sem material secreto.

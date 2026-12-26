@@ -1,0 +1,41 @@
+# Requisitos de segurança — proposta inicial
+
+Os requisitos abaixo derivam do plano mestre e são critérios futuros. Nenhum está marcado como implementado por este documento. A seção 1.2 e as regras de segurança do plano são limites obrigatórios para todas as fases.
+
+| ID | Requisito verificável | Critério de aceite | Estado |
+|---|---|---|---|
+| SEC-001 | Identidade administrativa | Rotas protegidas rejeitam acesso anônimo; sessões têm expiração e revogação testadas | Planejado |
+| SEC-002 | Autorização no servidor | RBAC e autorização por objeto testados em cada operação sensível; papel enviado pelo cliente é ignorado | Planejado |
+| SEC-003 | MFA administrativo | Fluxos válidos/inválidos e recuperação de uso único testados | Planejado |
+| SEC-004 | CSRF e cookies | Mutação sem token/origem válida é negada; flags de cookie verificadas | Planejado |
+| SEC-005 | Segredos | Nenhum segredo real em Git, frontend, imagem, URL, log, erro ou artefato; secret scan e revisão | Em preparação (`.gitignore`) |
+| SEC-006 | Alvos permitidos | Tarefas só resolvem identificadores cadastrados e ativos; URL arbitrária é rejeitada | Planejado |
+| SEC-007 | SSRF e redirects | Validar IP/porta/IPv4/IPv6/DNS e cada destino efetivo; redirects desabilitados por padrão; testes de bloqueio | Planejado |
+| SEC-008 | Isolamento de worker/lab | Worker sem root, socket Docker ou egress irrestrito; teste de rede prova bloqueio externo | Planejado |
+| SEC-009 | Limites de execução | Timeout, concorrência, bytes, CPU, memória, tarefas/eventos e cancelamento definidos e testados no servidor | Planejado |
+| SEC-010 | Criptografia | Senhas Argon2id; dados que requerem sigilo cifrados com AEAD; chave mestra externa; nonce não reutilizado por chave | Planejado |
+| SEC-011 | Logs e evidências | Senhas, tokens, cookies completos, chaves e payloads sensíveis são redigidos antes de persistência; teste de captura | Planejado |
+| SEC-012 | Auditoria | Ações privilegiadas têm ator, ação, recurso, resultado, timestamp UTC e correlação; acesso restrito | Planejado |
+| SEC-013 | Integridade/supply chain | Dependências com lockfile, imagens sem `latest`, digest em release e scans documentados | Planejado |
+| SEC-014 | Falha segura | Falha de validação/autorização/dependência crítica não libera ação; erros ao cliente não expõem stack trace | Planejado |
+| SEC-015 | Dados e retenção | Classificação, retenção, exclusão, backup e restauração aprovados antes de persistir dados sensíveis | Pendente de decisão |
+| SEC-016 | TLS e origens | TLS adequado na implantação; CORS estrito somente se necessário à topologia; sem portas internas públicas | Planejado |
+| SEC-017 | Segurança do escopo | Sem proxies de terceiros, evasão de rate limit, bypass/solução automática de CAPTCHA, mascaramento de origem, brute force, credential stuffing, password spraying ou alvos arbitrários | Obrigatório por projeto; não implementado |
+| SEC-018 | Plataforma de execução | Windows nativo sem WSL para desenvolvimento; serviços Linux/integração real somente na VM Kali designada | Premissa operacional vigente |
+| SEC-019 | Qualidade de segurança | Testes negativos, análise estática, dependências, segredos e infraestrutura executados quando aplicáveis; falhas e limitações relatadas | Planejado |
+| SEC-020 | Exposição pública | Tratar código, APIs, arquitetura e exemplos como públicos; não depender de obscuridade; permissões mínimas para automação e nenhuma credencial privilegiada em contribuições não confiáveis | Obrigatório por projeto; controles ainda não implementados |
+| SEC-021 | Bootstrap administrativo | Bootstrap único e auditável, sem conta/senha padrão; segredo de uso controlado fornecido fora do código e invalidado após bootstrap; detalhes operacionais precisam de ADR e testes antes de implementação | Proposta; mecanismo não decidido |
+| SEC-022 | Licenciamento | Não publicar licença nem declarar Apache-2.0 até confirmação do titular dos direitos | Pendente de confirmação |
+
+## Regras de aplicação
+
+- O backend é a fronteira de confiança. Frontend pode validar para UX, mas backend repete validações e decide autorização.
+- Escopo não confirmado ou falha de controle crítico deve interromper a operação.
+- Nunca criar fallback com credenciais, chaves ou permissões padrão.
+- Não registrar nem exportar material secreto recuperável.
+- Testes dinâmicos atingem exclusivamente serviços sintéticos locais/de laboratório formalmente autorizados.
+- Um scan sem achados não prova ausência de vulnerabilidades; cobertura precisa de evidência funcional e limites explícitos.
+
+## Pendências para fechar os critérios
+
+Escolher versões suportadas e SLAs de atualização; formalizar política de retenção; definir secret store/KeyProvider; aprovar topologia Windows↔Kali e egress; selecionar mecanismo de autenticação de serviços; definir severidade e processo de exceções. Registrar decisões em `ADR.md` antes de adotar valores específicos.
