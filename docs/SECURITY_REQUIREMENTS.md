@@ -27,6 +27,7 @@ Os requisitos abaixo derivam do plano mestre e são critérios futuros. Nenhum e
 | SEC-021 | Bootstrap administrativo | Bootstrap único e auditável, sem conta/senha padrão; segredo de uso controlado fornecido fora do código e invalidado após bootstrap; detalhes operacionais precisam de ADR e testes antes de implementação | Proposta; mecanismo não decidido |
 | SEC-022 | Licenciamento | Não publicar licença nem declarar Apache-2.0 até confirmação do titular dos direitos | Pendente de confirmação |
 | SEC-023 | Revisão de etapa assistida por IA | Cada prompt/PR deve ter revisão técnica Codex registrada com diff, ferramentas aplicáveis, resultados, N/A e risco residual; não descrever como revisão independente nem como garantia | Processo adotado pelo proprietário; revisão Codex obrigatória |
+| SEC-024 | Publicação linear por prompt | Após G1 aprovado, criar commit assinado e enviar para a branch de trabalho autorizada; verificar SHA remoto. PR/merge não são exigidos. Não enviar diretamente a `main`/`develop` nem contornar proteções. Falha de assinatura, verificação ou acesso bloqueia publicação | Política adotada pelo proprietário; push automatizado condicionado a G1/G2 |
 
 ## Regras de aplicação
 

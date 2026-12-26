@@ -76,6 +76,13 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 | G3 — PR, revisão e checks | **EXCEPTION — review pós-merge** | PR #1 foi merged pelo proprietário antes da revisão Codex e sem review/check do GitHub. A auditoria técnica Codex pós-merge desta execução cobre os arquivos documentais, assinatura, Gitleaks e limitações. Essa exceção de sequência permanece explícita. Pela decisão ADR-011, etapas futuras usam revisão Codex documentada antes do merge; não se exige revisor humano independente por padrão. |
 | G4 — release | **N/A — não é fase de release** | Nenhuma tag, artefato ou publicação de release criada. |
 
+## Fluxo vigente após ADR-011
+
+- Cada prompt é uma unidade: revisão Codex e verificações aplicáveis; commit assinado; push ao branch de trabalho linear já autorizado; confirmação do SHA remoto. PR/merge não são obrigatórios.
+- A branch de trabalho não substitui `main`; esta decisão não autoriza push direto para `main`/`develop` nem bypass de proteções.
+- Se a chave pedir passphrase que não possa ser fornecida interativamente pelo proprietário, ou se assinatura/push/scans falharem, Codex mantém as alterações locais e marca o gate BLOCKED.
+- A política Codex-review inicial está commitada e enviada na branch `feature/codex-review-gate` (`d6d8750`, assinatura SSH válida). A atualização seguinte, que elimina PR/merge do fluxo normal, está em quatro arquivos staged; scans Gitleaks do diretório, stage e histórico passaram com exit code 0; `git diff --cached --check` passou. Ainda não houve commit/push dessa atualização. A configuração SSH de assinatura existe, mas o agente não tinha chave carregada na checagem; um proprietário precisa desbloquear a chave no agente para permitir assinatura automatizada sem expor a passphrase ao Codex.
+
 ## Verificações desta fase
 
 - Inspeção Git/árvore: concluída; PR #1 adicionou `.gitignore`, `AGENTS.md`, plano mestre e seis documentos em `docs/`.
@@ -86,4 +93,4 @@ No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi mer
 - Gitleaks 8.30.1: scans de diretório, diff staged e histórico passaram com exit code 0; saída mantida redigida.
 - PR #1 foi merged; não havia checks nem review GitHub. A revisão Codex pós-merge constatou que o conteúdo desta etapa é documental, sem implementação de produto, e registrou as limitações acima.
 - `git check-ignore`: `.env`, `.env.local`, secrets, certificado PEM, SQLite, `.venv`, `node_modules`, `logs` e `dist` são ignorados; `.env.example` e `.env.dev.example` continuam permitidos.
-- A fase 00 está merged com exceção de sequência G3 registrada. Isso não conclui a Fase 01 nem certifica segurança do produto.
+- A fase 00 está merged com exceção de sequência G3 registrada. A mudança de política desta execução está local e staged; não conclui a Fase 01 nem certifica segurança do produto.
