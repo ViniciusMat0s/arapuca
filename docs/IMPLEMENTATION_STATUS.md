@@ -2,7 +2,7 @@
 
 **Data da auditoria:** 2026-12-26
 **Referência:** `Distributed_AuthLab_Plano_Mestre_Codex.md`, versão 1.0, Partes I a XIV (Parte XV não consta); gates complementados pelas instruções da Etapa 00 e pelo `AGENTS.md` existente
-**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompts 01–02 foram publicados na branch `feature/codex-review-gate`; o Prompt 03 adiciona fontes de configuração/segredos e documentação operacional, sem autenticação de produto.
+**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; Prompts 01–03 foram publicados na branch `feature/codex-review-gate`; o Prompt 03 adiciona fontes de configuração/segredos e documentação operacional, sem autenticação de produto.
 
 ## Atualização da Fase 1 — Prompt 01
 
@@ -44,7 +44,7 @@ Revisão de licenças/lock: `uv.lock` resolve 80 pacotes; `pip-licenses` leu met
 
 ## Atualização da Fase 2 — Prompt 03
 
-**Estado:** implementação local concluída; 36 testes, tipagem, lint, Bandit, SCA e validação de lock passaram; gates de publicação em andamento.
+**Estado:** concluída; commit assinado `0bf24dd` enviado para `feature/codex-review-gate`; SHA remoto verificado.
 
 | Tarefa | Estado | Dependências | Critério objetivo de aceite |
 |---|---|---|---|
@@ -55,7 +55,7 @@ Revisão de licenças/lock: `uv.lock` resolve 80 pacotes; `pip-licenses` leu met
 
 Testes do backend: 36 passaram; cobertura 97,04%. Incluem ambientes, URL inválida sem echo, fonte de arquivos montados, precedência de env, rejeição de `VITE_*`, repr/JSON/log e diretório de segredos inválido. A integração Vault e os serviços reais PostgreSQL/Redis permanecem fora desta fase.
 
-**Gates do Prompt 03:** G0 **PASS**; G1 **PASS** (36 testes, lint, tipos, Bandit, pip-audit, URLs/erros redigidos, lock e scans de arquivos publicáveis); G2 **pendente do commit/push**; G3 **pendente do SHA remoto**; G4 **N/A**.
+**Gates do Prompt 03:** G0 **PASS**; G1 **PASS** (36 testes, lint, tipos, Bandit, pip-audit, URLs/erros redigidos, lock e scans de arquivos publicáveis); G2 **PASS** (destino e branch de trabalho conferidos; commit assinado `0bf24dd`, push sem force); G3 **PASS para publicação** (fetch confirmou `HEAD` local e `origin/feature/codex-review-gate` em `0bf24dd1ad89c2814ac5ca5448cb6d014bb62beb`; CI N/A sem workflow executável); G4 **N/A** (sem release).
 
 ## Escopo e método
 
