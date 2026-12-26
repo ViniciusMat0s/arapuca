@@ -1,6 +1,6 @@
-# Distributed AuthLab
+# ARAPUCA
 
-> Plataforma distribuída de pesquisa, simulação e auditoria defensiva de mecanismos de autenticação em ambientes controlados e formalmente autorizados.
+> Distributed platform for defensive research, simulation, and auditing of authentication mechanisms in controlled and explicitly authorized environments.
 
 <p align="center">
   <strong>Security Research · Authentication Testing · Distributed Workers · Defensive Analysis</strong>
@@ -8,59 +8,59 @@
 
 ---
 
-## Visão geral
+## Overview
 
-O **Distributed AuthLab** é um laboratório de pesquisa voltado à avaliação técnica de mecanismos de autenticação e dos controles defensivos implementados por aplicações e serviços.
+**ARAPUCA** is a research laboratory designed to technically evaluate authentication mechanisms and defensive controls implemented by applications and services.
 
-A plataforma foi concebida para executar experimentos reproduzíveis em ambientes próprios, sintéticos ou formalmente autorizados. Por meio de clientes e sessões sintéticas, motores de auditoria, workers isolados e análise centralizada de evidências, o sistema permite observar como diferentes mecanismos de proteção respondem a cenários controlados.
+The platform is intended to run reproducible experiments in owned, synthetic, or formally authorized environments. Through synthetic clients and sessions, audit engines, isolated workers, and centralized evidence analysis, ARAPUCA makes it possible to observe how different security controls respond to controlled scenarios.
 
-O objetivo não é contornar mecanismos de segurança, mas **medir, documentar e avaliar sua eficácia** em condições de teste conhecidas.
+The goal is not to bypass security mechanisms, but to **measure, document, and evaluate their effectiveness** under known testing conditions.
 
-### Objetivos do projeto
+### Project objectives
 
-- Avaliar políticas de autenticação, sessão e controle de acesso.
-- Simular clientes e sessões independentes, com identidade rastreável.
-- Verificar o comportamento de rate limiting, bloqueios progressivos e desafios de autenticação.
-- Analisar configurações e eventos de segurança de serviços suportados.
-- Orquestrar tarefas de auditoria em workers isolados.
-- Correlacionar eventos e evidências para produzir resultados reproduzíveis.
-- Gerar relatórios técnicos com achados, limitações e recomendações.
-- Aplicar segurança por padrão em toda a arquitetura.
-
----
-
-## Escopo e uso responsável
-
-O Distributed AuthLab foi projetado exclusivamente para:
-
-- Laboratórios locais e redes isoladas.
-- Aplicações e serviços pertencentes ao operador.
-- Ambientes de homologação ou treinamento.
-- Alvos cobertos por autorização explícita e documentada.
-- Clientes, contas, sessões e dados sintéticos.
-
-**Não fazem parte do escopo** mecanismos de distribuição de tentativas de senha por proxies ou IPs de terceiros, evasão de rate limits, resolução automática ou bypass de CAPTCHA, mascaramento de origem, ocultação de atividade ou contorno de controles de autenticação.
-
-A distribuição de workers existe para paralelizar tarefas benignas de auditoria e processamento de evidências dentro de um escopo autorizado. A plataforma deve validar os alvos no backend e interromper operações quando não for possível confirmar o escopo permitido.
+- Evaluate authentication, session, and access-control policies.
+- Simulate independent, traceable clients and sessions.
+- Assess rate limiting, progressive lockouts, and authentication challenges.
+- Analyze security configurations and events from supported services.
+- Orchestrate audit tasks across isolated workers.
+- Correlate events and evidence to produce reproducible results.
+- Generate technical reports containing findings, limitations, and recommendations.
+- Apply secure engineering principles throughout the architecture.
 
 ---
 
-## Arquitetura
+## Scope and responsible use
 
-A solução utiliza uma arquitetura modular e distribuída. A API centraliza autenticação, autorização e regras de negócio; a fila distribui tarefas; workers executam operações delimitadas; e os componentes de análise e relatórios consolidam os resultados.
+ARAPUCA is designed exclusively for:
+
+- Local laboratories and isolated networks.
+- Applications and services owned by the operator.
+- Staging, training, and testing environments.
+- Targets covered by explicit and documented authorization.
+- Synthetic clients, accounts, sessions, and data.
+
+The project **does not include** mechanisms for distributing password attempts through third-party proxies or IP addresses, evading rate limits, automatically solving or bypassing CAPTCHAs, disguising origins, hiding activity, or circumventing authentication controls.
+
+Worker distribution is intended to parallelize benign auditing and evidence-processing tasks within an authorized laboratory scope. The platform must validate targets on the backend and stop operations whenever the permitted scope cannot be confirmed.
+
+---
+
+## Architecture
+
+ARAPUCA uses a modular, distributed architecture. The central API handles authentication, authorization, and business rules; the task queue distributes work; isolated workers execute bounded operations; and the analysis and reporting components consolidate the results.
 
 ```mermaid
 flowchart TD
-    U[Operador] --> FE[Frontend React]
-    FE --> API[API FastAPI]
-    API --> AUTH[Autenticação e autorização]
+    U[Operator] --> FE[React Frontend]
+    FE --> API[FastAPI API]
+    API --> AUTH[Authentication and Authorization]
     AUTH --> CM[Campaign Manager]
     API <--> DB[(PostgreSQL)]
-    CM --> Q[Redis / fila de tarefas]
-    Q --> W[Workers isolados]
+    CM --> Q[Redis / Task Queue]
+    Q --> W[Isolated Workers]
     W --> WEB[Web Audit Engine]
     W --> NET[Network Audit Engine]
-    WEB --> LAB[Ambiente de laboratório autorizado]
+    WEB --> LAB[Authorized Lab Environment]
     NET --> LAB
     W --> EC[Event Collector]
     EC --> AE[Analysis Engine]
@@ -69,31 +69,31 @@ flowchart TD
     API --> AUD[Audit Log]
 ```
 
-### Componentes principais
+### Main components
 
-| Componente | Responsabilidade |
+| Component | Responsibility |
 |---|---|
-| **Frontend** | Interface de operação, visualização de campanhas, resultados e relatórios. |
-| **API** | Ponto central de entrada, validação de requisições e exposição dos serviços. |
-| **Authentication** | Gerenciamento de identidade, login e sessões. |
-| **Authorization / RBAC** | Aplicação de permissões e privilégios no backend. |
-| **Campaign Manager** | Cadastro, validação, execução e acompanhamento de campanhas. |
-| **Task Queue** | Distribuição assíncrona de tarefas. |
-| **Workers** | Execução isolada de tarefas autorizadas. |
-| **Web Audit Engine** | Avaliação controlada de aplicações web e seus mecanismos defensivos. |
-| **Network Audit Engine** | Inspeção de configurações e eventos de serviços de rede suportados. |
-| **Session & Client Simulator** | Criação de clientes e sessões sintéticas e rastreáveis. |
-| **Event Collector** | Coleta e normalização de eventos de execução. |
-| **Analysis Engine** | Correlação de evidências e classificação de resultados. |
-| **Reporting Engine** | Geração e exportação de relatórios técnicos. |
-| **Audit Log** | Registro rastreável de operações administrativas e eventos relevantes. |
+| **Frontend** | Operator interface, campaign views, results, and reports. |
+| **API** | Central entry point, request validation, and service exposure. |
+| **Authentication** | User identity, login, and session management. |
+| **Authorization / RBAC** | Backend-enforced permissions and privileges. |
+| **Campaign Manager** | Campaign creation, scope validation, execution, and tracking. |
+| **Task Queue** | Asynchronous task distribution. |
+| **Workers** | Isolated execution of authorized tasks. |
+| **Web Audit Engine** | Controlled assessment of web applications and defensive mechanisms. |
+| **Network Audit Engine** | Configuration and security-event inspection for supported network services. |
+| **Session & Client Simulator** | Creation of synthetic, traceable clients and sessions. |
+| **Event Collector** | Collection and normalization of execution events. |
+| **Analysis Engine** | Evidence correlation and result classification. |
+| **Reporting Engine** | Technical report generation and export. |
+| **Audit Log** | Traceable record of administrative operations and relevant events. |
 
-### Estrutura de diretórios prevista
+### Planned directory structure
 
-A organização abaixo representa a estrutura arquitetural planejada. Os diretórios e módulos serão implementados progressivamente.
+The structure below represents the planned architecture. Directories and modules will be implemented incrementally.
 
 ```text
-distributed-authlab/
+arise/
 ├── backend/
 │   ├── app/
 │   │   ├── api/
@@ -129,83 +129,83 @@ distributed-authlab/
 
 ---
 
-## Stack tecnológica
+## Technology stack
 
-A stack definida para o projeto é:
+The project's defined technology stack is:
 
-| Camada | Tecnologia | Finalidade |
+| Layer | Technology | Purpose |
 |---|---|---|
-| Backend | Python | Implementação dos serviços e motores. |
-| API | FastAPI | API HTTP e documentação OpenAPI. |
-| Validação | Pydantic | Validação e configuração de dados. |
-| ORM | SQLAlchemy | Persistência e acesso ao banco. |
-| Migrações | Alembic | Evolução versionada do esquema do banco. |
-| Banco de dados | PostgreSQL | Persistência relacional. |
-| Filas e cache | Redis | Comunicação assíncrona e suporte à orquestração. |
-| Workers | Celery | Execução distribuída de tarefas. |
-| Frontend | React + TypeScript | Interface web tipada e modular. |
-| Build frontend | Vite | Desenvolvimento e empacotamento do frontend. |
-| Containers | Docker | Empacotamento e isolamento dos serviços. |
-| Orquestração local | Docker Compose | Inicialização do ambiente de desenvolvimento. |
-| Testes | Pytest e ferramentas do ecossistema JavaScript | Validação automatizada. |
-| Observabilidade | Structlog, Prometheus, Grafana e OpenTelemetry | Logs, métricas e rastreamento. |
+| Backend | Python | Services and audit-engine implementation. |
+| API | FastAPI | HTTP API and OpenAPI documentation. |
+| Validation | Pydantic | Data validation and configuration. |
+| ORM | SQLAlchemy | Database access and persistence. |
+| Migrations | Alembic | Versioned database schema changes. |
+| Database | PostgreSQL | Relational persistence. |
+| Queue and cache | Redis | Asynchronous messaging and orchestration support. |
+| Workers | Celery | Distributed task execution. |
+| Frontend | React + TypeScript | Typed, modular web interface. |
+| Frontend build | Vite | Frontend development and bundling. |
+| Containers | Docker | Service packaging and isolation. |
+| Local orchestration | Docker Compose | Local development environment. |
+| Testing | Pytest and JavaScript ecosystem tools | Automated validation. |
+| Observability | Structlog, Prometheus, Grafana, and OpenTelemetry | Logging, metrics, and tracing. |
 
-As versões e dependências exatas deverão ser fixadas nos arquivos de lock e configuração do projeto.
+Exact dependency versions must be pinned in the project's configuration and lock files.
 
 ---
 
-## Funcionalidades previstas
+## Planned capabilities
 
-### 1. Gestão de identidade e acesso
+### 1. Identity and access management
 
-- Autenticação de usuários.
-- Gerenciamento de sessões.
-- Controle de acesso baseado em papéis (RBAC).
-- MFA para contas administrativas.
-- Registro de eventos de autenticação e alterações de privilégios.
+- User authentication.
+- Session management.
+- Role-Based Access Control (RBAC).
+- MFA for administrative accounts.
+- Logging of authentication events and privilege changes.
 
-### 2. Gestão de ambientes e campanhas
+### 2. Environment and campaign management
 
-- Cadastro de ambientes de laboratório.
-- Definição explícita de escopo autorizado.
-- Configuração de campanhas de auditoria.
-- Validação de alvos e parâmetros no backend.
-- Acompanhamento de estado, execução e cancelamento.
+- Laboratory environment registration.
+- Explicit definition of authorized scope.
+- Audit campaign configuration.
+- Backend validation of targets and parameters.
+- Execution-state tracking and cancellation.
 
-### 3. Simulação de clientes e sessões
+### 3. Client and session simulation
 
-- Clientes sintéticos com identificadores únicos.
-- Sessões independentes e rastreáveis.
-- Perfis de dispositivos simulados.
-- Cookie jars isolados por cliente.
-- Associação de eventos a campanhas e sessões.
+- Synthetic clients with unique identifiers.
+- Independent and traceable sessions.
+- Simulated device profiles.
+- Isolated cookie jars per client.
+- Event association with campaigns and sessions.
 
-A simulação serve para observar reconhecimento de sessão, expiração, revogação, correlação e controles defensivos. Não deve ser utilizada para ocultar a origem das operações ou evitar mecanismos de proteção.
+Simulation is intended to observe session recognition, expiration, revocation, correlation, and defensive controls. It must not be used to conceal operation origins or evade security mechanisms.
 
-### 4. Motores de auditoria
+### 4. Audit engines
 
 **Web Audit Engine**
 
-Voltado à avaliação controlada de aplicações web, incluindo observação de respostas, políticas de sessão e comportamento de mecanismos defensivos.
+Designed for controlled assessment of web applications, including response observation, session policies, and defensive-mechanism behavior.
 
 **Network Audit Engine**
 
-Estruturado por adaptadores para protocolos e serviços suportados. A implementação inicial prevê SSH, FTP e RDP, com foco em inspeção de configuração, coleta de eventos e avaliação defensiva em laboratório.
+Structured around adapters for supported protocols and services. The initial implementation plan includes SSH, FTP, and RDP, focusing on configuration inspection, event collection, and defensive assessment in a laboratory environment.
 
-### 5. Orquestração distribuída
+### 5. Distributed orchestration
 
-- Enfileiramento de tarefas.
-- Execução assíncrona por workers.
-- Limites de concorrência e tempo de execução.
-- Isolamento de processos e permissões mínimas.
-- Rastreamento de tarefas e tratamento de falhas.
-- Cancelamento seguro de operações.
+- Task queuing.
+- Asynchronous worker execution.
+- Concurrency and execution-time limits.
+- Process isolation and least-privilege permissions.
+- Task tracking and failure handling.
+- Safe operation cancellation.
 
-### 6. Análise e evidências
+### 6. Analysis and evidence
 
-Os eventos coletados serão normalizados e correlacionados para produzir resultados contextualizados. A classificação deve considerar evidências, limitações e possíveis falsos positivos.
+Collected events will be normalized and correlated to produce contextualized results. Classification must account for evidence, limitations, and possible false positives.
 
-Estados de análise previstos:
+Planned analysis states:
 
 - `PROTECTION_NOT_OBSERVED`
 - `PROTECTION_OBSERVED`
@@ -213,54 +213,54 @@ Estados de análise previstos:
 - `PROTECTION_EFFECTIVE_IN_TEST`
 - `INCONCLUSIVE`
 
-Um resultado positivo em um cenário de teste não representa garantia de proteção contra todos os cenários possíveis.
+A positive result in one test scenario does not guarantee protection against every possible scenario.
 
-### 7. Relatórios
+### 7. Reporting
 
-Relatórios técnicos deverão incluir:
+Technical reports are expected to include:
 
-- Identificação da campanha e do ambiente.
-- Escopo autorizado e período da auditoria.
-- Metodologia e componentes utilizados.
-- Resultados e evidências.
-- Limitações e grau de confiança.
-- Classificação de risco.
-- Recomendações técnicas.
+- Campaign and environment identification.
+- Authorized scope and audit period.
+- Methodology and components used.
+- Results and evidence.
+- Limitations and confidence level.
+- Risk classification.
+- Technical recommendations.
 
-Formatos de exportação previstos: **PDF, JSON e CSV**.
+Planned export formats: **PDF, JSON, and CSV**.
 
 ---
 
-## Segurança por design
+## Security by design
 
-A segurança é um requisito arquitetural, não uma etapa final. Os seguintes princípios orientam a implementação:
+Security is an architectural requirement, not a final development phase. The following principles guide implementation:
 
-- **Backend como fronteira de confiança:** decisões de autorização não dependem do frontend.
-- **Menor privilégio:** usuários, serviços e workers recebem somente as permissões necessárias.
-- **Defesa em profundidade:** autenticação, autorização, isolamento, criptografia, monitoramento e testes trabalham em conjunto.
-- **Falha segura:** falhas em validações críticas interrompem a operação.
-- **Escopo explícito:** workers só podem atuar em alvos previamente cadastrados e autorizados.
-- **Segredos fora do repositório:** credenciais e chaves não devem ser versionadas.
-- **Logs seguros:** senhas, tokens, cookies completos e chaves não devem ser registrados.
-- **Rastreabilidade:** operações administrativas e campanhas devem gerar eventos auditáveis.
+- **Backend as the trust boundary:** authorization decisions must not depend on the frontend.
+- **Least privilege:** users, services, and workers receive only the permissions they need.
+- **Defense in depth:** authentication, authorization, isolation, encryption, monitoring, and testing work together.
+- **Fail securely:** failures in critical validation must stop the operation.
+- **Explicit scope:** workers may only access previously registered and authorized targets.
+- **Secrets outside the repository:** credentials and keys must never be committed.
+- **Secure logging:** passwords, tokens, complete cookies, and keys must not be logged.
+- **Traceability:** administrative operations and campaigns must produce auditable events.
 
-### Controles de segurança previstos
+### Planned security controls
 
-- RBAC aplicado no backend.
-- MFA para administradores.
-- Proteção CSRF e política de sessão.
-- Hash seguro de senhas com Argon2.
-- Criptografia de dados sensíveis e gestão de chaves.
-- Proteção contra SSRF e validação de destinos.
-- Isolamento de rede e containers.
-- Limites de execução e recursos.
-- Auditoria de operações.
-- Análise estática, análise de dependências e de imagens.
-- Testes de autenticação, autorização e isolamento.
+- Backend-enforced RBAC.
+- MFA for administrators.
+- CSRF protection and session policies.
+- Secure password hashing with Argon2.
+- Sensitive-data encryption and key management.
+- SSRF protection and destination validation.
+- Network and container isolation.
+- Execution and resource limits.
+- Operation auditing.
+- Static analysis, dependency scanning, and container-image scanning.
+- Authentication, authorization, and isolation tests.
 
-### Referências de segurança
+### Security references
 
-O projeto utiliza como referências técnicas, entre outras:
+The project uses the following technical references, among others:
 
 - [NIST Secure Software Development Framework (SSDF)](https://csrc.nist.gov/pubs/sp/800/218/final)
 - [OWASP Application Security Verification Standard (ASVS)](https://owasp.org/www-project-application-security-verification-standard/)
@@ -272,34 +272,32 @@ O projeto utiliza como referências técnicas, entre outras:
 
 ---
 
-## Ambiente de desenvolvimento
+## Development environment
 
-### Requisitos previstos
+### Planned requirements
 
-- Windows 11 com WSL2, ou ambiente Linux compatível.
-- Docker Desktop ou Docker Engine com Docker Compose.
-- Python e gerenciador `uv`.
-- Node.js e npm.
+- Windows 11 with WSL2, or a compatible Linux environment.
+- Docker Desktop or Docker Engine with Docker Compose.
+- Python and the `uv` package manager.
+- Node.js and npm.
 - Git.
 
-### Serviços locais
+### Local services
 
-O ambiente de desenvolvimento deverá disponibilizar:
-
-| Serviço | Uso |
+| Service | Purpose |
 |---|---|
-| Backend FastAPI | API e regras de negócio |
-| Frontend React | Interface web |
-| PostgreSQL | Persistência |
-| Redis | Filas e suporte à execução distribuída |
-| Workers Celery | Processamento assíncrono |
+| FastAPI Backend | API and business logic |
+| React Frontend | Web interface |
+| PostgreSQL | Persistence |
+| Redis | Queues and distributed-execution support |
+| Celery Workers | Asynchronous processing |
 
-### Inicialização
+### Startup
 
-Os comandos abaixo representam a rotina de desenvolvimento prevista. Eles dependem da implementação dos respectivos arquivos, serviços e configurações.
+The commands below describe the planned development workflow. They depend on the implementation of the corresponding files, services, and configuration.
 
 ```powershell
-# Infraestrutura
+# Infrastructure
 docker compose config
 docker compose build
 docker compose up -d
@@ -322,113 +320,113 @@ npm install
 npm run dev
 ```
 
-Para consultar os logs dos serviços:
+To inspect service logs:
 
 ```powershell
 docker compose logs --tail=100
 ```
 
-Para interromper os serviços:
+To stop the services:
 
 ```powershell
 docker compose down
 ```
 
-> **Atenção:** não utilize `docker compose down -v` durante o desenvolvimento normal. Essa opção remove volumes e pode apagar dados persistentes.
+> **Warning:** do not use `docker compose down -v` during normal development. This option removes volumes and may delete persistent data.
 
 ---
 
-## Estratégia de testes e qualidade
+## Testing and quality strategy
 
-A implementação deverá ser validada em diferentes níveis:
+Implementation must be validated at multiple levels:
 
-- **Testes unitários:** regras de negócio, validações, serviços e componentes isolados.
-- **Testes de integração:** API, banco de dados, Redis e workers.
-- **Testes end-to-end:** fluxos essenciais da interface e da plataforma.
-- **Testes de segurança:** autenticação, autorização, isolamento, validação de escopo e proteção contra entradas maliciosas.
-- **Análise estática:** identificação de problemas de código e padrões inseguros.
-- **Análise de dependências:** identificação de vulnerabilidades conhecidas.
-- **Análise de containers:** validação de imagens e configurações de infraestrutura.
+- **Unit tests:** business rules, validation, services, and isolated components.
+- **Integration tests:** API, database, Redis, and workers.
+- **End-to-end tests:** essential platform and interface workflows.
+- **Security tests:** authentication, authorization, isolation, scope validation, and malicious-input handling.
+- **Static analysis:** detection of code issues and insecure patterns.
+- **Dependency scanning:** identification of known vulnerabilities.
+- **Container scanning:** validation of images and infrastructure configuration.
 
-Uma funcionalidade só será considerada concluída quando possuir requisitos documentados, implementação funcional, testes aprovados, tratamento de erros, logs adequados e documentação atualizada.
+A feature is considered complete only when it has documented requirements, a working implementation, passing tests, error handling, appropriate logging, and updated documentation.
 
 ---
 
 ## Roadmap
 
-O desenvolvimento será incremental. As versões abaixo representam marcos planejados, não necessariamente funcionalidades já disponíveis.
+Development will be incremental. The versions below are planned milestones and should not be interpreted as features that are already available.
 
-| Versão | Marco |
+| Version | Milestone |
 |---|---|
-| 0.1 | Fundação: backend, frontend, banco e infraestrutura local |
-| 0.2 | Autenticação, sessões e RBAC |
-| 0.3 | Ambiente de laboratório isolado |
+| 0.1 | Foundation: backend, frontend, database, and local infrastructure |
+| 0.2 | Authentication, sessions, and RBAC |
+| 0.3 | Isolated laboratory environment |
 | 0.4 | Web Audit Engine |
 | 0.5 | Network Audit Engine |
 | 0.6 | Session & Client Simulator |
-| 0.7 | Workers e orquestração distribuída |
+| 0.7 | Workers and distributed orchestration |
 | 0.8 | Analysis Engine |
-| 0.9 | Relatórios e monitoramento |
-| 1.0 | Hardening, testes, documentação e release estável |
+| 0.9 | Reporting and monitoring |
+| 1.0 | Hardening, testing, documentation, and stable release |
 
-O status de cada marco deverá ser atualizado conforme entregas verificadas no repositório.
+The status of each milestone should be updated as deliverables are verified in the repository.
 
 ---
 
-## Documentação técnica
+## Technical documentation
 
-A documentação complementar deverá ficar em `docs/`:
+Complementary documentation will be maintained in `docs/`:
 
-| Documento | Descrição |
+| Document | Description |
 |---|---|
-| `ARCHITECTURE.md` | Arquitetura e componentes. |
-| `THREAT_MODEL.md` | Modelo de ameaças e mitigação. |
-| `SECURITY_REQUIREMENTS.md` | Requisitos de segurança. |
-| `ADR.md` | Registros de decisões arquiteturais. |
-| `TEST_STRATEGY.md` | Estratégia e níveis de teste. |
-| `DEPLOYMENT.md` | Procedimentos de implantação. |
-| `DISASTER_RECOVERY.md` | Recuperação de desastres. |
-| `DATA_RETENTION.md` | Retenção e descarte de dados. |
+| `ARCHITECTURE.md` | Architecture and components. |
+| `THREAT_MODEL.md` | Threat model and mitigations. |
+| `SECURITY_REQUIREMENTS.md` | Security requirements. |
+| `ADR.md` | Architectural Decision Records. |
+| `TEST_STRATEGY.md` | Testing strategy and levels. |
+| `DEPLOYMENT.md` | Deployment procedures. |
+| `DISASTER_RECOVERY.md` | Disaster recovery. |
+| `DATA_RETENTION.md` | Data retention and disposal. |
 
-Outros documentos importantes:
+Other important files:
 
-- `SECURITY.md`: política de segurança e comunicação responsável de vulnerabilidades.
-- `CONTRIBUTING.md`: orientações para contribuição.
-- `CHANGELOG.md`: histórico de alterações.
-
----
-
-## Contribuição
-
-Contribuições são bem-vindas, desde que respeitem o escopo defensivo e os requisitos de segurança do projeto.
-
-Antes de propor uma alteração:
-
-1. Consulte a documentação técnica.
-2. Verifique se a mudança respeita o escopo autorizado.
-3. Implemente testes para o comportamento alterado.
-4. Execute as verificações disponíveis.
-5. Documente mudanças relevantes de arquitetura ou segurança.
-
-Não inclua credenciais, tokens, chaves privadas, dados reais sensíveis ou evidências não autorizadas em commits e pull requests.
+- `SECURITY.md`: security policy and responsible vulnerability disclosure.
+- `CONTRIBUTING.md`: contribution guidelines.
+- `CHANGELOG.md`: change history.
 
 ---
 
-## Status do projeto
+## Contributing
 
-**Em desenvolvimento.**
+Contributions are welcome, provided they remain within the project's defensive scope and security requirements.
 
-O Distributed AuthLab está sendo construído de forma incremental, com foco na fundação segura, modularidade, rastreabilidade e reprodutibilidade. Funcionalidades descritas como previstas ou planejadas não devem ser interpretadas como já implementadas.
+Before proposing a change:
+
+1. Read the technical documentation.
+2. Verify that the change respects the authorized-use scope.
+3. Add tests for the modified behavior.
+4. Run the available checks.
+5. Document relevant architectural or security changes.
+
+Do not include credentials, tokens, private keys, sensitive real-world data, or unauthorized evidence in commits or pull requests.
 
 ---
 
-## Licença
+## Project status
 
-A licença ainda deve ser definida antes de uma distribuição pública. Até que um arquivo `LICENSE` seja adicionado ao repositório, não presuma que o código está sob uma licença open source.
+**In development.**
+
+ARAPUCA is being built incrementally, focusing on a secure foundation, modularity, traceability, and reproducibility. Features described as planned or expected must not be interpreted as already implemented.
+
+---
+
+## License
+
+The license has not yet been defined and must be selected before public distribution. Until a `LICENSE` file is added to the repository, do not assume that the code is released under an open-source license.
 
 ---
 
 <p align="center">
-  <strong>Distributed AuthLab</strong><br>
-  Pesquisa controlada. Evidências reproduzíveis. Segurança por design.
+  <strong>ARAPUCA</strong><br>
+  Controlled research. Reproducible evidence. Security by design.
 </p>
