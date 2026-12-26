@@ -26,6 +26,7 @@ Os requisitos abaixo derivam do plano mestre e são critérios futuros. Nenhum e
 | SEC-020 | Exposição pública | Tratar código, APIs, arquitetura e exemplos como públicos; não depender de obscuridade; permissões mínimas para automação e nenhuma credencial privilegiada em contribuições não confiáveis | Obrigatório por projeto; controles ainda não implementados |
 | SEC-021 | Bootstrap administrativo | Bootstrap único e auditável, sem conta/senha padrão; segredo de uso controlado fornecido fora do código e invalidado após bootstrap; detalhes operacionais precisam de ADR e testes antes de implementação | Proposta; mecanismo não decidido |
 | SEC-022 | Licenciamento | Não publicar licença nem declarar Apache-2.0 até confirmação do titular dos direitos | Pendente de confirmação |
+| SEC-023 | Revisão de etapa assistida por IA | Cada prompt/PR deve ter revisão técnica Codex registrada com diff, ferramentas aplicáveis, resultados, N/A e risco residual; não descrever como revisão independente nem como garantia | Processo adotado pelo proprietário; revisão Codex obrigatória |
 
 ## Regras de aplicação
 

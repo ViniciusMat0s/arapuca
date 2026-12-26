@@ -2,13 +2,13 @@
 
 **Data da auditoria:** 2026-12-26
 **Referência:** `Distributed_AuthLab_Plano_Mestre_Codex.md`, versão 1.0, Partes I a XIV (Parte XV não consta); gates complementados pelas instruções da Etapa 00 e pelo `AGENTS.md` existente
-**Estado geral:** somente README está rastreado; fundação documental inicial está no working tree; plataforma não implementada.
+**Estado geral:** fundação documental da Etapa 00 está merged em `main` por PR #1; plataforma e funcionalidades de negócio ainda não implementadas.
 
 ## Escopo e método
 
-Foram lidos integralmente o plano mestre e o README. A inspeção incluiu árvore de arquivos, arquivos rastreados, `git status`, histórico recente, configurações presentes, dependências declaradas e ferramentas encontradas no Windows. Esta auditoria não implementa comportamento de produto e não altera nem remove arquivos existentes.
+Foram lidos integralmente o plano mestre e o README. A inspeção incluiu árvore de arquivos, arquivos rastreados, `git status`, histórico recente, configurações presentes, dependências declaradas, diff do PR e ferramentas encontradas no Windows. Esta etapa altera apenas regras de revisão e documentação de estado; não implementa comportamento de produto.
 
-Na rechecagem desta continuação, `main` estava alinhada a `origin/main`, com o README como único arquivo rastreado. `Distributed_AuthLab_Plano_Mestre_Codex.md` e um `AGENTS.md` existente estavam não rastreados e foram preservados; o `AGENTS.md` foi lido, sem ser criado ou editado nesta continuação. Não há código, manifests de dependências, testes, infraestrutura, workflows ou configuração de aplicação. A identidade Git global está configurada, mas não há configuração local de assinatura; nenhum dado de identidade foi incluído neste relatório.
+No estado atual da auditoria, PR #1 (`feature/phase-00-docs` → `main`) foi merged em 2026-12-26. O commit de trabalho `4c596fc` tem assinatura SSH validada localmente; o merge de GitHub está em `2a0f006`. O PR público mostra zero reviews e nenhum check configurado. O plano e `AGENTS.md` agora estão rastreados em `main`; `AGENTS.md` está sendo ajustado em uma branch de política separada conforme decisão posterior do proprietário. Não há código, manifests de dependências, testes de aplicação, infraestrutura ou workflows.
 
 ### Legenda
 
@@ -41,7 +41,7 @@ Na rechecagem desta continuação, `main` estava alinhada a `origin/main`, com o
 
 | Fase | Tarefas | Estado | Dependências | Aceite |
 |---|---|---|---|---|
-| 00 — Auditoria e preparação documental | Ler plano disponível; inventariar repo; registrar divergências I–XV; criar arquitetura, threat model, requisitos, ADR e estratégia de testes; reforçar `.gitignore`; seguir `AGENTS.md` existente | **Concluída com bloqueio G1** | Scanner de segredos e assinatura autorizada para completar G1; fonte integral da Parte XV | Docs correspondem ao estado observado; decisões pendentes rotuladas; G0 e verificações registradas; não commitar enquanto G1 estiver bloqueado |
+| 00 — Auditoria e preparação documental | Ler plano disponível; inventariar repo; registrar divergências I–XV; criar documentação e proteções; seguir `AGENTS.md` | **Merged; auditoria Codex pós-merge registrada, com exceção de sequência G3** | Revisor Codex/tooling aplicável; sem dependência de revisão humana independente por decisão do proprietário | Evidências e limitations registrados; cada prompt futuro tem revisão Codex antes do merge; checks aplicáveis executados ou N/A justificado |
 | 01 — Fundação do repositório | Estrutura, `.dockerignore`, convenções e docs operacionais | Não iniciado | Fase 00; decisão sobre organização e fluxo Git | Diretórios/arquivos úteis; proteção de segredos validada; sem inicializar aplicações das fases seguintes |
 | 02 — Backend e configuração | FastAPI, health endpoints, configuração e qualidade | Não iniciado | Fase 01; stack/versionamento | Health liveness/ready verificáveis; falha segura; testes, lint e tipos aprovados |
 | 03 — Persistência e IAM | PostgreSQL, migrations, autenticação, sessão, MFA e RBAC | Não iniciado | Fase 02; decisões de dados e chave | Migrations revisadas; testes negativos de autenticação/autorização aprovados |
@@ -70,20 +70,20 @@ Na rechecagem desta continuação, `main` estava alinhada a `origin/main`, com o
 
 | Gate | Estado | Evidência / justificativa |
 |---|---|---|
-| G0 — escopo, baseline, branch e riscos | **PASS** | Escopo documental e defensivo confirmado; branch atual `main`, HEAD `a2ae5dea53a72e7e5abc2492267322c46e82ff40`; alterações não rastreadas identificadas e preservadas; plano e `AGENTS.md` existentes lidos. |
-| G1 — revisão, segredo, qualidade, licença/lockfiles e commit assinado | **BLOCKED** | Gitleaks 8.30.1: scans do working tree, diff staged e histórico sem achados (exit code 0). `git diff --cached --check` aponta quatro espaços finais nas linhas 4–7 do plano mestre, usados como quebras Markdown; o arquivo foi preservado sem reformatar. Configuração de assinatura SSH existe, mas tentativa local falhou porque a frase-senha informada não desbloqueou a chave; assinatura não verificada e nenhum commit criado. Testes de aplicação, SAST, SCA e IaC são N/A para docs-only sem código/manifests/infra. |
-| G2 — autorização e push | **N/A — sem push** | Etapa 00 é local e a instrução diz não fazer push nem criar remoto. Remote `origin` já existe; não foi usado nem alterado. |
-| G3 — PR, checks e revisão | **N/A — sem push/PR** | Nenhum PR criado; não há CI configurado para consultar. |
-| G4 — release | **N/A — não é fase de release** | Nenhuma tag, artefato ou publicação criada. |
+| G0 — escopo, baseline, branch e riscos | **PASS** | Escopo defensivo e estado Git inspecionados; branch de trabalho, base `main` e remoto existentes verificados; plano e `AGENTS.md` revisados. |
+| G1 — diff, segredo, qualidade, licença/lockfiles e assinatura | **PASS com ressalva registrada** | Gitleaks 8.30.1 não encontrou achados no working tree, stage ou histórico. Commit `4c596fc` tem assinatura SSH válida. O `git diff --check` sinalizou quatro espaços Markdown intencionais nas linhas 4–7 do plano mestre, preservadas. Testes/lint/SAST/SCA/IaC são N/A para a alteração exclusivamente documental, sem manifests ou infraestrutura. |
+| G2 — destino e push | **PASS** | Branch de trabalho foi enviada ao remoto `origin`; PR #1 publicou o diff. `origin/main` foi atualizado e conferido por fetch; sem force push. |
+| G3 — PR, revisão e checks | **EXCEPTION — review pós-merge** | PR #1 foi merged pelo proprietário antes da revisão Codex e sem review/check do GitHub. A auditoria técnica Codex pós-merge desta execução cobre os arquivos documentais, assinatura, Gitleaks e limitações. Essa exceção de sequência permanece explícita. Pela decisão ADR-011, etapas futuras usam revisão Codex documentada antes do merge; não se exige revisor humano independente por padrão. |
+| G4 — release | **N/A — não é fase de release** | Nenhuma tag, artefato ou publicação de release criada. |
 
 ## Verificações desta fase
 
-- Inspeção Git/árvore: concluída; um arquivo rastreado (`README.md`), plano mestre e `AGENTS.md` existentes não rastreados.
+- Inspeção Git/árvore: concluída; PR #1 adicionou `.gitignore`, `AGENTS.md`, plano mestre e seis documentos em `docs/`.
 - `git status`, `git ls-files` e histórico recente: consultados.
 - Ferramentas detectadas por presença: `git`, `py`, `node`, `npm`, `wsl`; `uv`, Docker/Compose, TruffleHog, detect-secrets, Ruff, mypy, pytest, Bandit, pip-audit, Semgrep, Checkov, Trivy e Syft não encontrados no PATH. Gitleaks 8.30.1 está instalado sob o diretório local de pacotes WinGet, mas o diretório não está no PATH.
-- Não foi possível executar build, testes de aplicação, lint, Compose, integração com serviços, scans de containers ou testes de isolamento: os artefatos e ferramentas não existem/disponíveis. Nenhum serviço foi iniciado.
-- `git diff --cached --check`: sem erros após corrigir whitespace sinalizado na primeira revisão staged.
-- Gitleaks 8.30.1: scans do diretório, diff staged e histórico passaram (exit code 0 em cada); a saída de possíveis achados foi mantida redigida. Também houve varredura heurística local sem matches.
-- O conjunto staged atual inclui `.gitignore`, `AGENTS.md`, o plano mestre e os seis documentos de `docs/`; nenhum foi commitado ou enviado ainda.
+- Build, testes de aplicação, lint, Compose, integração com serviços, SAST/SCA/IaC e isolamento não são executáveis/aplicáveis ainda: artefatos de aplicação não existem. Nenhum serviço foi iniciado.
+- `git diff --check` relata quatro espaços finais de quebra Markdown no plano mestre; não foram removidos para preservar o documento existente.
+- Gitleaks 8.30.1: scans de diretório, diff staged e histórico passaram com exit code 0; saída mantida redigida.
+- PR #1 foi merged; não havia checks nem review GitHub. A revisão Codex pós-merge constatou que o conteúdo desta etapa é documental, sem implementação de produto, e registrou as limitações acima.
 - `git check-ignore`: `.env`, `.env.local`, secrets, certificado PEM, SQLite, `.venv`, `node_modules`, `logs` e `dist` são ignorados; `.env.example` e `.env.dev.example` continuam permitidos.
-- A fase 00 está concluída em conteúdo documental, mas G1 permanece bloqueado e não houve commit. Isso não equivale a concluir Fase 01 nem a certificar segurança do repositório.
+- A fase 00 está merged com exceção de sequência G3 registrada. Isso não conclui a Fase 01 nem certifica segurança do produto.

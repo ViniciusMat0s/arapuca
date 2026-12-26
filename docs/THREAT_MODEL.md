@@ -45,6 +45,7 @@ Desenvolvimento no Windows nativo sem WSL; serviços Linux e integração real n
 | Tarefa repetida, fora de ordem ou cancelada tarde | Ações duplicadas/estado inconsistente | Idempotência, transições válidas, timeout, cancelamento e testes concorrentes |
 | Segredo em Git, imagem, log ou relatório | Comprometimento de ambiente e dados | Ignore/secret scanning, secret store, redação central e testes de vazamento |
 | Falha/compromisso de dependência/imagem | Execução de código malicioso | Lockfiles, revisão, scanner, proveniência e imagem por digest na release |
+| Código gerado ou revisão assistida por IA perde um defeito | Bug ou vulnerabilidade chega ao merge mesmo com texto de revisão convincente | Diff review pelo Codex, scans e testes aplicáveis; classificar indisponibilidade/N/A e manter risco residual explícito; não tratar revisão IA como prova |
 | Sobrecarga/entrada ou resposta grande | DoS e esgotamento de memória/CPU | Limites de bytes, requests, concorrência, tempo e recursos |
 | Adulteração de evidência ou log | Decisão/report enganoso e perda de rastreabilidade | Controle de acesso, integridade, backups e retenção; hash chain só adicional |
 | Isolamento Kali incompleto | Acesso externo ou exposição de lab vulnerável | Topologia e regras de rede explícitas, teste de egress e portas; não presumir isolamento pelo nome da rede |

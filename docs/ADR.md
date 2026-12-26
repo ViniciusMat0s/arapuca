@@ -82,3 +82,12 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 - **Requisito:** inicialização única e explícita, sem credenciais padrão ou segredo embutido. Um segredo deve ser fornecido fora do repositório, usado de forma controlada, não registrado em logs e invalidado/removido após bootstrap. A criação deve gerar evento de auditoria.
 - **Alternativas a avaliar:** comando CLI executado por operador local versus fluxo administrativo protegido de primeira inicialização. Não escolher até revisar o threat model e a operação Windows/Kali.
 - **Aceite:** procedimento testado em ambiente descartável, replay negado, segredo ausente/inválido falha fechado e trilha auditável sem material secreto.
+
+## ADR-011 — Revisão técnica com Codex como gate padrão
+
+- **Estado:** Aceita pelo proprietário em 2026-12-26; aplicar às etapas futuras.
+- **Contexto:** o fluxo anterior pedia aprovação independente, mas o proprietário quer que o estudo seja conduzido por prompts e revisão técnica do Codex.
+- **Decisão:** cada etapa terá revisão técnica documentada pelo Codex. Usar ferramentas disponíveis e aplicáveis (testes, lint, SAST, SCA, IaC, scanners e revisão manual do diff); registrar N/A, bloqueios e risco residual. Revisão humana independente deixa de ser requisito padrão.
+- **Limites:** não chamar revisão de IA de independente nem de garantia de segurança. Não ignorar falhas, nem contornar proteções do GitHub ou checks obrigatórios configurados. Merge pelo proprietário só depois da revisão registrada e dos checks aplicáveis.
+- **PR #1:** foi merged antes desta decisão, sem review GitHub e sem checks. A revisão Codex desta etapa é pós-merge; registrar como exceção de sequência, sem reescrever o histórico.
+- **Aceite futuro:** revisão técnica concluída antes do merge, scans/testes aplicáveis registrados, commit assinado e G0–G4 rastreáveis.
