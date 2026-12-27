@@ -55,10 +55,18 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 
 ## ADR-006 — Frontend/API e configuração de origem
 
-- **Estado:** Pendente de decisão.
-- **Contexto:** exemplo usa `credentials: same-origin`, porém o Compose não define proxy; README não determina origem final.
-- **Proposta:** preferir same-origin/reverse proxy se suportado pela implantação, para reduzir superfície de CORS; sem decisão final.
-- **Aceite:** topologia e CSP/CORS/CSRF documentados e testados no ambiente escolhido.
+- **Estado:** Implementação de desenvolvimento no PROMPT 06; topologia de produção pendente.
+- **Contexto:** backend usa cookie HttpOnly e CSRF; o plano indica `/api` e `credentials: same-origin`; Compose e produção ainda não definem um proxy validado.
+- **Decisão local:** o cliente usa caminho relativo `/api`, `credentials: same-origin` e um proxy Vite para o backend durante desenvolvimento. O token CSRF fica em memória e vai no header de logout. Não há variáveis `VITE_*` nem armazenamento de sessão em Web Storage.
+- **Ainda pendente:** sessão atual após reload, timeout/retries e integração completa com TanStack Query ficam no PROMPT 07; reverse proxy de produção, TLS, CSP e origens precisam de decisão e teste no ambiente real.
+
+## ADR-015 — Design system e estados de dados ausentes
+
+- **Estado:** Implementação inicial no PROMPT 06; proposta visual sujeita a revisão de produto.
+- **Contexto:** os endpoints de environments, targets, campaigns, workers, analysis, findings e reports ainda não existem.
+- **Decisão local:** usar React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form/Zod, Recharts lazy, Lucide e Tailwind CSS, com dependências exatas em `frontend/package-lock.json`. Páginas sem contrato exibem estado vazio e não recebem registros de demonstração.
+- **Direção visual proposta:** base escura de baixa distração, acento menta, tipografia de sistema, tabelas compactas e estados acessíveis. Breakpoints atuais são 1050, 760 e 420 pixels.
+- **Aceite posterior:** validar fluxo visual com usuários, navegador real, teclado/leitor de tela e todos os endpoints antes de declarar a interface final.
 
 ## ADR-007 — Versões, lockfiles e cadeia de suprimentos
 

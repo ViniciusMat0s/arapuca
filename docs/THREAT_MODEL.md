@@ -37,9 +37,12 @@ O backend Python foi projetado para execução nativa em Windows, macOS e Linux.
 
 ## Atores e eventos adversos
 
+O navegador e o DOM são não confiáveis. Entrada de formulários, respostas da API, parâmetros e conteúdo futuro de relatórios são dados. O cliente React usa escape JSX padrão e não usa `dangerouslySetInnerHTML`; HTML de relatório ainda exige desenho de sanitização próprio. Cookies de sessão permanecem HttpOnly e CSRF existe somente em memória e no header da requisição. Uma proteção de rota no cliente controla apresentação, não autoriza requisições. Um XSS bem-sucedido ainda pode agir como o operador mesmo sem ler o cookie.
+
 | Ameaça | Consequência | Controles propostos / evidência futura |
 |---|---|---|
 | Usuário sem privilégio ou sessão roubada | Acesso a campanha, alvo ou relatório alheio | Sessão segura, MFA administrativo, RBAC por objeto, CSRF e testes negativos |
+| XSS ou dependência frontend comprometida | Leitura/uso de CSRF em memória ou ação em sessão do operador | JSX escaping padrão, sem `dangerouslySetInnerHTML`, dependências lockadas/auditadas, CSP de implantação pendente; XSS pode agir como usuário mesmo sem ler o cookie HttpOnly |
 | Roubo/replay de sessão ou abuso de recuperação | Sequestro de conta ou persistência após troca de senha | Cookie HttpOnly/SameSite, derivado SHA-256 persistido, expiração absoluta/inativa, revogação, rotação, rate limit e tokens de uso único; rever em implantação TLS/DB real |
 | Compromisso de fator MFA ou chave de cifragem | Acesso administrativo ou exposição de segredo TOTP | TOTP obrigatório no bootstrap do administrador; AES-GCM sob chave runtime externa; códigos de recuperação armazenados como digest; rotação de chave ainda pendente |
 | Cliente manipula `role`, autorização, target ou limites | Elevação de privilégio ou acesso fora do escopo | Recalcular tudo no backend; IDs internos allowlisted; nunca confiar em flags do cliente |

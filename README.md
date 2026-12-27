@@ -280,7 +280,7 @@ The application is intended to run natively on Windows, macOS, and Linux using p
 
 ### Current execution status
 
-This repository is being built prompt by prompt. The backend API foundation is available; PostgreSQL and Redis services, frontend, workers, and container orchestration have not been implemented. Follow [`backend/README.md`](backend/README.md) to run and validate the API on supported developer platforms. Its liveness endpoint works without services; readiness stays HTTP 503 until PostgreSQL and Redis are configured and reachable. Kali is reserved for isolated Linux lab services and later end-to-end checks; it is not the only supported runtime platform. The contribution workflow and broader test strategy are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
+This repository is being built prompt by prompt. The backend API foundation and initial React/TypeScript interface are available. PostgreSQL/Redis lab services, resource APIs, workers, and container orchestration have not been implemented. See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md) for native development and checks. Frontend resource pages show typed empty states until their APIs exist. Kali is reserved for isolated Linux lab services and later end-to-end checks; it is not the only supported runtime platform. The contribution workflow and test strategy are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
 
 When Linux services are added, run them only in the authorized Kali VM. Do not expose lab services to public networks or use real accounts or targets.
 

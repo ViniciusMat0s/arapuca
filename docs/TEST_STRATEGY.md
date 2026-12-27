@@ -1,6 +1,6 @@
 # Estratégia de testes — inicial
 
-**Estado:** estratégia proposta. O repositório ainda não contém aplicação, dependências, testes ou serviços. Nenhuma cobertura está alegada.
+**Estado:** estratégia geral proposta; backend e frontend agora têm testes locais. Integração real de serviços e validação multi-plataforma continuam pendentes.
 
 ## Princípios
 
@@ -26,7 +26,14 @@
 - Testes ASGI devem provar login genérico, ausência de sessão, expiração absoluta/inativa, revogação, rotação de sessão, CSRF e Origin obrigatórios.
 - Cobrir TOTP inválido/replay, códigos de recuperação de uso único, segredo TOTP cifrado, recuperação de senha genérica/de uso único, rate limit, MFA obrigatório para administrador, RBAC, IDOR e elevação de privilégio.
 - Unitários com SQLite/relógio e SMTP/Redis controlados verificam caminhos de falha; eles não comprovam concorrência de PostgreSQL, entrega de e-mail, persistência Redis nem configuração TLS real.
-- Depois de implementar o frontend e deployment, verificar cookie same-origin, proxy HTTPS e operação nos três sistemas. O teste atual ocorreu em Windows nativo; macOS/Linux permanecem pendentes.
+- Depois do PROMPT 07 e do deployment, verificar restauração de sessão, cookie same-origin, proxy HTTPS e operação nos três sistemas. O backend atual ocorreu em Windows nativo; macOS/Linux permanecem pendentes.
+
+## Interface React (PROMPT 06)
+
+- Vitest + Testing Library cobre validação de login, login/logout com cookie same-origin, header CSRF, rota protegida, erros HTTP 401/403/404/409/422/500 e falha de rede.
+- `jest-axe` verifica o shell público e estado vazio. ESLint inclui regras React Hooks; TypeScript `strict`, controles semânticos na revisão e build Vite são checks obrigatórios.
+- Build e testes foram executados no Windows nativo com Node 24.15.0/npm 11.12.1. macOS/Linux e navegador real não foram executados; responsividade foi revisada em CSS nos breakpoints declarados, não medida em dispositivos físicos.
+- Os estados vazios não substituem testes de integração API↔frontend do PROMPT 07. Não há APIs de dados para popular tabelas/gráficos.
 | Supply chain | Dependências/imagens/config | Lockfile reproduzível; scan de dependências, segredos, containers e IaC; exceções com validade e responsável |
 
 ## Casos obrigatórios derivados do plano
@@ -39,9 +46,9 @@
 - XSS/HTML e injeção de fórmula CSV nas exportações; autorização de download; dados de relatório sanitizados.
 - Falha de rede worker→alvo externo e tentativa de acesso fora da allowlist na VM Kali.
 
-## Ferramentas previstas, não instaladas
+## Ferramentas previstas por fase
 
-O plano cita pytest, pytest-cov, Ruff, mypy, Bandit, pip-audit, Semgrep, Gitleaks, Trivy, OWASP ZAP, Checkov e ferramentas frontend. Aplicabilidade e instalação devem ser decididas por fase; não há atualmente manifests ou código para executá-las. `uv`, Docker, pytest, Ruff, Gitleaks e Trivy não foram encontrados no PATH desta sessão.
+O plano cita pytest, pytest-cov, Ruff, mypy, Bandit, pip-audit, Semgrep, Gitleaks, Trivy, OWASP ZAP, Checkov e ferramentas frontend. O frontend instala e fixa suas ferramentas em `package-lock.json`; os scans de segurança e licença são executados no gate da fase. Ferramentas de containers/IaC continuam não aplicáveis ao código atual e devem ser instaladas/verificadas quando infraestrutura for criada.
 
 ## Metas e evidência
 

@@ -7,8 +7,8 @@ Os requisitos abaixo derivam do plano mestre e são critérios futuros. Nenhum e
 | SEC-001 | Identidade administrativa | Rotas protegidas rejeitam acesso anônimo; sessões opacas têm expiração absoluta/inativa, rotação e revogação | Implementado; testes ASGI negativos no PROMPT 05; revisão em PostgreSQL pendente |
 | SEC-002 | Autorização no servidor | RBAC e autorização por objeto testados; papel enviado pelo cliente é ignorado | Roles/permissões explícitas e verificações no backend implementadas; ampliar cobertura por endpoint nas fases de domínio |
 | SEC-003 | MFA administrativo | TOTP, segredo cifrado, replay negado e códigos de recuperação de uso único | Implementado no PROMPT 05; integração/gestão operacional de chave pendentes |
-| SEC-004 | CSRF e cookies | Mutação sem token/origem válida é negada; cookie HttpOnly, SameSite e Secure sob HTTPS | Implementado no PROMPT 05; integração com frontend e proxy TLS pendente |
-| SEC-005 | Segredos | Nenhum segredo real em Git, frontend, imagem, URL, log, erro ou artefato; secret scan e revisão | Configuração tipada e fontes runtime implementadas; verificação operacional e store externo pendentes |
+| SEC-004 | CSRF e cookies | Mutação sem token/origem válida é negada; cookie HttpOnly, SameSite e Secure sob HTTPS | Login/logout React usa cookie same-origin e header CSRF em memória; configuração de produção e reload de sessão pendentes |
+| SEC-005 | Segredos | Nenhum segredo real em Git, frontend, imagem, URL, log, erro ou artefato; secret scan e revisão | Nenhuma variável VITE ou Web Storage de sessão; scan de segredos staged/histórico será evidência do gate desta fase |
 | SEC-006 | Alvos permitidos | Tarefas só resolvem identificadores cadastrados e ativos; URL arbitrária é rejeitada | Planejado |
 | SEC-007 | SSRF e redirects | Validar IP/porta/IPv4/IPv6/DNS e cada destino efetivo; redirects desabilitados por padrão; testes de bloqueio | Planejado |
 | SEC-008 | Isolamento de worker/lab | Worker sem root, socket Docker ou egress irrestrito; teste de rede prova bloqueio externo | Planejado |
@@ -19,16 +19,17 @@ Os requisitos abaixo derivam do plano mestre e são critérios futuros. Nenhum e
 | SEC-013 | Integridade/supply chain | Dependências com lockfile, imagens sem `latest`, digest em release e scans documentados | Planejado |
 | SEC-014 | Falha segura | Falha de validação/autorização/dependência crítica não libera ação; erros ao cliente não expõem stack trace | Planejado |
 | SEC-015 | Dados e retenção | Classificação, retenção, exclusão, backup e restauração aprovados antes de persistir dados sensíveis | Pendente de decisão |
-| SEC-016 | TLS e origens | TLS adequado na implantação; CORS estrito somente se necessário à topologia; sem portas internas públicas | Planejado |
+| SEC-016 | TLS e origens | TLS adequado na implantação; CORS estrito somente se necessário à topologia; sem portas internas públicas | Vite dev proxy same-origin configurado; TLS/CSP/reverse proxy de produção ainda pendentes |
 | SEC-017 | Segurança do escopo | Sem proxies de terceiros, evasão de rate limit, bypass/solução automática de CAPTCHA, mascaramento de origem, brute force, credential stuffing, password spraying ou alvos arbitrários | Obrigatório por projeto; não implementado |
 | SEC-018 | Plataforma de execução | Aplicação Python roda nativamente em Windows, macOS e Linux; desenvolvimento Windows sem WSL; serviços Linux e integração isolada na VM Kali designada | Implementado com validação Windows nesta etapa; macOS e Linux ainda não executados |
-| SEC-019 | Qualidade de segurança | Testes negativos, análise estática, dependências, segredos e infraestrutura executados quando aplicáveis; falhas e limitações relatadas | Planejado |
+| SEC-019 | Qualidade de segurança | Testes negativos, análise estática, dependências, segredos e infraestrutura executados quando aplicáveis; falhas e limitações relatadas | Testes React, axe, typecheck, lint, build e npm audit executados no PROMPT 06; navegadores e plataformas adicionais pendentes |
 | SEC-020 | Exposição pública | Tratar código, APIs, arquitetura e exemplos como públicos; não depender de obscuridade; permissões mínimas para automação e nenhuma credencial privilegiada em contribuições não confiáveis | Obrigatório por projeto; controles ainda não implementados |
 | SEC-021 | Bootstrap administrativo | Bootstrap único e auditável, sem conta/senha padrão; senha digitada fora do código e bootstrap bloqueado após uso | CLI `python -m app.cli bootstrap-admin`, MFA inicial e códigos exibidos uma vez implementados; procedimento de custódia operacional pendente |
 | SEC-022 | Licenciamento | Não publicar licença nem declarar Apache-2.0 até confirmação do titular dos direitos | Pendente de confirmação |
 | SEC-023 | Revisão de etapa assistida por IA | Cada prompt/PR deve ter revisão técnica Codex registrada com diff, ferramentas aplicáveis, resultados, N/A e risco residual; não descrever como revisão independente nem como garantia | Processo adotado pelo proprietário; revisão Codex obrigatória |
 | SEC-024 | Publicação linear por prompt | Após G1 aprovado, criar commit assinado e enviar para a branch de trabalho autorizada; verificar SHA remoto. PR/merge não são exigidos. Não enviar diretamente a `main`/`develop` nem contornar proteções. Falha de assinatura, verificação ou acesso bloqueia publicação | Política adotada pelo proprietário; push automatizado condicionado a G1/G2 |
 | SEC-025 | Configuração e fontes de segredos | Ambientes tipados e isolados; staging/lab/produção exigem DB e Redis; segredos somente por ambiente/runtime env ou diretório montado; URLs não são expostas em repr, erros ou logs; nenhuma fonte VITE | Implementado e testado na fundação; integração Vault e implantação ainda não implementadas |
+| SEC-026 | Segurança da interface | Conteúdo externo não é injetado como HTML; mensagens de erro não incluem detalhes internos; filtros e papéis não são autoridade | Sem `dangerouslySetInnerHTML`; API errors são genéricos; autorização permanece no backend; CSP de produção pendente |
 
 ## Regras de aplicação
 
