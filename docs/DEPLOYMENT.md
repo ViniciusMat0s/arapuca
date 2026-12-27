@@ -46,7 +46,7 @@ For rollback validation, use only a disposable database and run `uv run alembic 
 
 ## Administrative bootstrap and session configuration (PROMPT 05)
 
-After applying migrations, run `uv run python -m app.cli bootstrap-admin` from `backend/`. Enter the initial identity and password at the hidden prompts. The CLI creates the only initial administrator, enables TOTP, and prints the provisioning URI and one-time recovery codes. Transfer them to the operator's approved secret store and do not retain terminal transcripts. Bootstrap refuses a second initialization.
+After applying migrations, run `uv run python -m app.cli bootstrap-admin --email "admin@example.invalid" --display-name "Lab Administrator"` from `backend/`, replacing the synthetic email with the operator's address. Enter the password at the hidden prompts. The CLI creates the only initial administrator, enables TOTP, and prints the provisioning URI and one-time recovery codes. Transfer them to the operator's approved secret store and do not retain terminal transcripts. Bootstrap refuses a second initialization.
 
 Set `AUTHLAB_AUTH_ENCRYPTION_KEY` to a runtime-injected base64 encoding of 32 random bytes. It encrypts TOTP seeds with AES-GCM. The application does not generate or persist a replacement key: loss makes stored TOTP seeds unavailable; rotation and recovery are not yet implemented. Lab, staging, and production fail startup without this key, database/Redis, secure cookies, HTTPS reset URL, SMTP host, and sender configuration. SMTP credentials, if used, must be paired and injected at runtime.
 

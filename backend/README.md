@@ -15,7 +15,7 @@ Configuration is read from process environment variables with the `AUTHLAB_` pre
 
 ## Administrative identity (PROMPT 05)
 
-After applying migrations, run `uv run python -m app.cli bootstrap-admin`. The command prompts for identity and password without putting the password in command history. It initializes the administrator with MFA and prints the TOTP provisioning URI and one-time recovery codes once. Store them in an approved secret store before closing the terminal. There is no default administrator or password; the command refuses to run after bootstrap has completed.
+After applying migrations, run `uv run python -m app.cli bootstrap-admin --email "admin@example.invalid" --display-name "Lab Administrator"`, replacing the synthetic email with the operator's address. The command prompts for the password without putting it in command history. It initializes the administrator with MFA and prints the TOTP provisioning URI and one-time recovery codes once. Store them in an approved secret store before closing the terminal. There is no default administrator or password; the command refuses to run after bootstrap has completed.
 
 The API exposes cookie-backed `/api/auth/*` endpoints and protected `/api/admin/*` routes. Sessions are opaque, CSRF-protected, and server-side; the database stores only a digest of the session value. Lab/staging/production also require runtime encryption-key, SMTP, HTTPS reset URL, database, Redis, and secure-cookie configuration. Details and operational limits are in [`docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
 
