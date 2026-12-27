@@ -38,6 +38,11 @@ def test_each_environment_loads_its_own_explicit_values(environment: str) -> Non
             environment=environment,
             database_url=database_url,
             redis_url=redis_url,
+            session_cookie_secure=True,
+            auth_encryption_key="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            password_reset_public_url="https://app.example.invalid/recover",
+            smtp_host="mail.example.invalid",
+            smtp_from_address="authlab@example.invalid",
         )
     else:
         settings = Settings(environment=environment)
@@ -110,6 +115,17 @@ def test_mounted_secret_files_are_supported(
         "postgresql+asyncpg://lab-user:synthetic-value@localhost/authlab\n", encoding="utf-8"
     )
     (secret_dir / "AUTHLAB_REDIS_URL").write_text("redis://localhost:6379/0\n", encoding="utf-8")
+    (secret_dir / "AUTHLAB_SESSION_COOKIE_SECURE").write_text("true\n", encoding="utf-8")
+    (secret_dir / "AUTHLAB_AUTH_ENCRYPTION_KEY").write_text(
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n", encoding="utf-8"
+    )
+    (secret_dir / "AUTHLAB_PASSWORD_RESET_PUBLIC_URL").write_text(
+        "https://app.example.invalid/recover\n", encoding="utf-8"
+    )
+    (secret_dir / "AUTHLAB_SMTP_HOST").write_text("mail.example.invalid\n", encoding="utf-8")
+    (secret_dir / "AUTHLAB_SMTP_FROM_ADDRESS").write_text(
+        "authlab@example.invalid\n", encoding="utf-8"
+    )
     monkeypatch.setenv("AUTHLAB_ENVIRONMENT", "lab")
     monkeypatch.setenv("AUTHLAB_SECRETS_DIR", str(secret_dir))
     monkeypatch.delenv("AUTHLAB_DATABASE_URL", raising=False)
@@ -132,11 +148,24 @@ def test_process_environment_overrides_mounted_secret_files(
         "postgresql+asyncpg://file-user:file-value@localhost/authlab\n", encoding="utf-8"
     )
     (secret_dir / "AUTHLAB_REDIS_URL").write_text("redis://localhost:6379/0\n", encoding="utf-8")
+    (secret_dir / "AUTHLAB_SESSION_COOKIE_SECURE").write_text("true\n", encoding="utf-8")
+    (secret_dir / "AUTHLAB_AUTH_ENCRYPTION_KEY").write_text(
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n", encoding="utf-8"
+    )
+    (secret_dir / "AUTHLAB_PASSWORD_RESET_PUBLIC_URL").write_text(
+        "https://app.example.invalid/recover\n", encoding="utf-8"
+    )
+    (secret_dir / "AUTHLAB_SMTP_HOST").write_text("mail.example.invalid\n", encoding="utf-8")
+    (secret_dir / "AUTHLAB_SMTP_FROM_ADDRESS").write_text(
+        "authlab@example.invalid\n", encoding="utf-8"
+    )
     monkeypatch.setenv("AUTHLAB_ENVIRONMENT", "lab")
     monkeypatch.setenv("AUTHLAB_SECRETS_DIR", str(secret_dir))
     monkeypatch.setenv(
-        "AUTHLAB_DATABASE_URL", "postgresql+asyncpg://environment-user:environment-value@localhost/authlab"
+        "AUTHLAB_DATABASE_URL",
+        "postgresql+asyncpg://environment-user:environment-value@localhost/authlab",
     )
+    monkeypatch.setenv("AUTHLAB_SESSION_COOKIE_SECURE", "true")
     monkeypatch.delenv("AUTHLAB_REDIS_URL", raising=False)
     get_settings.cache_clear()
 

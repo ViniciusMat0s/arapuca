@@ -16,10 +16,23 @@ from app.models.domain import (
     TestEvent,
     Worker,
 )
-from app.models.identity import Permission, Role, RolePermission, User, UserRole
+from app.models.identity import (
+    AuthBootstrap,
+    AuthSession,
+    PasswordResetToken,
+    Permission,
+    RecoveryCode,
+    Role,
+    RolePermission,
+    TotpCredential,
+    User,
+    UserRole,
+)
 
 __all__ = [
     "AuditLog",
+    "AuthBootstrap",
+    "AuthSession",
     "Campaign",
     "CampaignTask",
     "EncryptionKeyVersion",
@@ -28,6 +41,8 @@ __all__ = [
     "Evidence",
     "Finding",
     "Permission",
+    "PasswordResetToken",
+    "RecoveryCode",
     "Report",
     "Role",
     "RolePermission",
@@ -35,6 +50,7 @@ __all__ = [
     "SyntheticAccount",
     "Target",
     "TestEvent",
+    "TotpCredential",
     "User",
     "UserRole",
     "Worker",

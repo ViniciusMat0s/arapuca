@@ -27,10 +27,16 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 
 ## ADR-003 — Sessão administrativa e MFA
 
-- **Estado:** Proposta, ainda não implementada.
-- **Proposta:** Argon2id, sessões opacas server-side, cookies HttpOnly/Secure/SameSite, CSRF e MFA para administradores; evitar JWT longo em localStorage.
-- **Questões:** duração absoluta/inativa, bootstrap de administrador, TOTP/recovery, proteção contra abuso e UX de recuperação.
-- **Aceite:** requisitos revistos contra ASVS aplicável e suíte negativa implementada.
+- **Estado:** Implementado no PROMPT 05; revisão independente do projeto e integração de implantação pendentes.
+- **Decisão técnica desta etapa:** Argon2id parametrizado; cookie opaco aleatório, apenas SHA-256 do valor persistido; expiração absoluta/inativa, rotação e revogação; CSRF sincronizado e validação de Origin em POST; TOTP com AES-GCM e códigos de recuperação derivados de uso único; Redis em runtime implantado para rate limit; RBAC validado no backend.
+- **Bootstrap:** comando único `python -m app.cli bootstrap-admin`, senha lida por prompt oculto; TOTP inicial e códigos de recuperação são exibidos uma vez. Sem usuário ou senha padrão.
+- **Limitações/decisões abertas:** rotação/backup da chave, política de retenção de sessões/auditoria, integração de entrega de e-mail, parâmetros de rate limit por risco e teste real em PostgreSQL/Redis/TLS.
+
+## ADR-014 — Recuperação e bootstrap IAM
+
+- **Estado:** Implementado no PROMPT 05; alternativa operacional não validada em staging.
+- **Decisão técnica desta etapa:** tokens de recuperação aleatórios são persistidos como digest, de uso único e expirados; o token é enviado no fragmento da URL de recuperação para evitar inclusão em logs HTTP. Entrega SMTP requer STARTTLS e segredo runtime quando configurado. As respostas da requisição de recuperação são genéricas.
+- **Proposta de operação:** usar URL pública HTTPS, conta SMTP dedicada e canal de custódia separado para o TOTP e códigos emitidos no bootstrap. A organização ainda precisa aprovar entrega, retenção e procedimento de perda/rotação da chave.
 
 ## ADR-004 — Proteção e gestão de chaves
 

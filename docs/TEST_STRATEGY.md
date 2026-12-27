@@ -20,6 +20,13 @@
 | Segurança | IAM, SSRF, isolamento, criptografia e logs | Não autenticado/sem permissão/IDOR negados; destino proibido bloqueado; ciphertext adulterado rejeitado; segredo redigido |
 | End-to-end | Fluxos de campanha em lab | Ambiente sintético, campanha autorizada, execução limitada, cancelamento, resultado e relatório com trilha auditável |
 | Plataforma | Kali e rede | Compose/serviços sobem na Kali; egress proibido falha; somente portas previstas acessíveis a partir do Windows |
+
+## IAM administrativo (PROMPT 05)
+
+- Testes ASGI devem provar login genérico, ausência de sessão, expiração absoluta/inativa, revogação, rotação de sessão, CSRF e Origin obrigatórios.
+- Cobrir TOTP inválido/replay, códigos de recuperação de uso único, segredo TOTP cifrado, recuperação de senha genérica/de uso único, rate limit, MFA obrigatório para administrador, RBAC, IDOR e elevação de privilégio.
+- Unitários com SQLite/relógio e SMTP/Redis controlados verificam caminhos de falha; eles não comprovam concorrência de PostgreSQL, entrega de e-mail, persistência Redis nem configuração TLS real.
+- Depois de implementar o frontend e deployment, verificar cookie same-origin, proxy HTTPS e operação nos três sistemas. O teste atual ocorreu em Windows nativo; macOS/Linux permanecem pendentes.
 | Supply chain | Dependências/imagens/config | Lockfile reproduzível; scan de dependências, segredos, containers e IaC; exceções com validade e responsável |
 
 ## Casos obrigatórios derivados do plano

@@ -171,3 +171,21 @@ Correção após a última inclusão de teste: o resultado final é **42 passed*
 - Commit assinado `1077f980b2f32068549563640cd27d22926f9324` enviado à branch `feature/codex-review-gate` no remoto autorizado `origin` (`ViniciusMat0s/arapuca`). Verificação posterior confirmou HEAD local e remoto no mesmo SHA.
 - G2: **PASS**. G3: **PASS** para o fluxo direto vigente; nenhum PR criado e não há CI ativo para esta etapa. G4: **N/A**, nenhuma release.
 - A aplicação deve rodar em Windows/macOS/Linux; esta etapa foi executada em Windows. A validação PostgreSQL real e a validação macOS seguem pendentes para integração/plataforma; não são alegadas como aprovadas.
+
+## PROMPT 05 — Autenticação, sessões, MFA e RBAC
+
+**Estado:** implementado localmente; revisão G1 e publicação ainda não concluídas. Arquivos incluem modelos e migration para sessões, TOTP, códigos de recuperação, tokens de reset e marcador de bootstrap; serviços/API para Argon2id, cookies opacos, CSRF, expiração/revogação, MFA, rate limit, recuperação de acesso, auditoria e permissões explícitas; CLI de bootstrap único; testes ASGI e CLI.
+
+**Verificações executadas no Windows nativo:** Ruff format/check passou; mypy `app` passou em 34 arquivos; suíte pytest **66 passed**, cobertura branch **82,08%** (limiar 80%). Migration upgrade/downgrade em SQLite descartável foi executada pela suíte. Não foram configurados nem testados PostgreSQL/Redis/SMTP reais; macOS e Linux não foram executados. `uv` não está no PATH nesta sessão; comandos equivalentes foram executados pelos programas já instalados em `backend/.venv/Scripts`.
+
+**Limitações e decisões pendentes:** frontend ainda não consome o fragmento de URL de recuperação; entrega SMTP não foi validada com provedor real; rate limit distribuído precisa ser verificado com Redis; configuração TLS e operação por proxy precisam de validação de implantação; rotação/recuperação da chave AES-GCM e retenção de sessões/auditoria continuam pendentes. Um administrador que perdeu o TOTP pode autenticar com um código de recuperação, mas a substituição do fator administrativo ainda não tem fluxo de autoatendimento; exige-se procedimento operacional controlado antes de staging. A chave de cifragem não tem valor padrão e bootstrap exige injeção em runtime.
+
+O pedido de recuperação de senha retorna mensagem genérica e dispara a entrega por tarefa posterior à resposta HTTP; falha de entrega invalida o token e gera auditoria. Isso reduz o canal de enumeração por tempo de SMTP; continuam necessários testes de comportamento sob proxy e carga real.
+
+### Revisão final / security gates PROMPT 05
+
+- **G0 PASS:** escopo defensivo, branch `feature/codex-review-gate`, base `eb145d54ada644b20efa11a445e398360a6e5ecb`, upstream correspondente e conjunto de caminhos da etapa conferidos; sem alterações alheias.
+- **G1 PASS:** 66 testes passaram, cobertura branch 82,08%; Ruff, mypy (34 arquivos), Bandit e pip-audit passaram. Gitleaks 8.30.1 não encontrou vazamentos nos caminhos da etapa nem nos 12 commits locais. `git diff --cached --check` sem erro. Dependências não foram alteradas; `uv.lock` foi escaneado, mas `uv lock --check` não pôde ser executado porque `uv` não está no PATH. Revisão verificou dados sintéticos, nenhum valor secreto e migration reversível em SQLite descartável.
+- **Limitações G1:** PostgreSQL, Redis, SMTP real, macOS e Linux ainda não foram executados; sem frontend a recuperação não é end-to-end; procedimento para substituir TOTP administrativo perdido e rotação/recuperação da chave precisam ser decididos antes de staging. Esses limites não foram descritos como testes aprovados.
+- **G2 pendente:** requer commit SSH assinado, fetch e confirmação do SHA/branch remotos autorizados. Nenhum push feito ainda.
+- **G3 N/A:** não haverá PR pelo fluxo vigente; nenhum bypass de proteção será usado. **G4 N/A:** nenhuma release solicitada ou criada.

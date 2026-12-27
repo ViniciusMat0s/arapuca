@@ -27,6 +27,11 @@ def test_initial_migration_upgrade_and_downgrade_are_reversible(tmp_path):
         "reports",
         "audit_logs",
         "encryption_key_versions",
+        "auth_bootstrap",
+        "auth_sessions",
+        "totp_credentials",
+        "recovery_codes",
+        "password_reset_tokens",
     }
     try:
         with engine.connect() as connection:
