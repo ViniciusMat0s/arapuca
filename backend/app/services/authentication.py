@@ -426,6 +426,23 @@ class AuthenticationService:
         await self._audit(db, action="logout", outcome="accepted", actor_user_id=identity.user_id)
         await db.commit()
 
+    async def rotate_csrf_token(self, db: AsyncSession, identity: AuthenticatedIdentity) -> str:
+        raw_csrf = secrets.token_urlsafe(32)
+        result = await db.execute(
+            update(AuthSession)
+            .where(
+                AuthSession.id == identity.session_id,
+                AuthSession.revoked_at.is_(None),
+            )
+            .values(csrf_hash=digest(raw_csrf))
+            .returning(AuthSession.id)
+        )
+        if result.scalar_one_or_none() is None:
+            await db.rollback()
+            raise AuthenticationRejected
+        await db.commit()
+        return raw_csrf
+
     async def rotate_session(
         self, db: AsyncSession, identity: AuthenticatedIdentity
     ) -> SessionIssue:

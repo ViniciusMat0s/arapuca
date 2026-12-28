@@ -8,7 +8,7 @@ import { loginSchema, type LoginFormValues } from '../schemas/login';
 import { ApiError } from '../services/api';
 
 export function LoginPage() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated, isLoading, hasSessionError, login, retrySession } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [requestError, setRequestError] = useState<string | null>(null);
@@ -17,6 +17,15 @@ export function LoginPage() {
     defaultValues: { email: '', password: '', mfa_code: '' },
   });
 
+  if (isLoading) return <div className="session-status" role="status">Verificando sessão…</div>;
+  if (hasSessionError) {
+    return (
+      <div className="session-status" role="alert">
+        <p>Não foi possível verificar sua sessão. Tente novamente.</p>
+        <button className="button button-primary" onClick={() => void retrySession()} type="button">Tentar novamente</button>
+      </div>
+    );
+  }
   if (isAuthenticated) return <Navigate replace to="/dashboard" />;
 
   async function submit(values: LoginFormValues) {

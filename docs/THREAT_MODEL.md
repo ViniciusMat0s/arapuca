@@ -37,7 +37,7 @@ O backend Python foi projetado para execução nativa em Windows, macOS e Linux.
 
 ## Atores e eventos adversos
 
-O navegador e o DOM são não confiáveis. Entrada de formulários, respostas da API, parâmetros e conteúdo futuro de relatórios são dados. O cliente React usa escape JSX padrão e não usa `dangerouslySetInnerHTML`; HTML de relatório ainda exige desenho de sanitização próprio. Cookies de sessão permanecem HttpOnly e CSRF existe somente em memória e no header da requisição. Uma proteção de rota no cliente controla apresentação, não autoriza requisições. Um XSS bem-sucedido ainda pode agir como o operador mesmo sem ler o cookie.
+O navegador e o DOM são não confiáveis. Entrada de formulários, respostas da API, parâmetros e conteúdo futuro de relatórios são dados. O cliente React usa escape JSX padrão e não usa `dangerouslySetInnerHTML`; HTML de relatório ainda exige desenho de sanitização próprio. Cookies de sessão permanecem HttpOnly e CSRF existe somente no cache em memória e no header da requisição. Após reload, o token é rotacionado por endpoint POST que exige Origin same-origin ou origem explicitamente configurada e cookie de sessão. Uma proteção de rota no cliente controla apresentação, não autoriza requisições. Um XSS bem-sucedido ainda pode agir como o operador mesmo sem ler o cookie; múltiplas abas podem invalidar CSRF por rotação concorrente.
 
 | Ameaça | Consequência | Controles propostos / evidência futura |
 |---|---|---|

@@ -9,6 +9,7 @@ from app.api.dependencies import get_auth_service, get_db_session, get_identity
 from app.core.config import Settings
 from app.schemas.auth import (
     AuthenticatedResponse,
+    CsrfTokenResponse,
     LoginRequest,
     MfaCodeRequest,
     MfaEnabledResponse,
@@ -104,6 +105,28 @@ async def current_user(identity: Identity) -> SessionUser:
         display_name=identity.display_name,
         roles=identity.role_keys,
     )
+
+
+@router.post("/session/csrf", response_model=CsrfTokenResponse)
+async def refresh_csrf_token(
+    request: Request,
+    response: Response,
+    db: Db,
+    service: Service,
+) -> CsrfTokenResponse:
+    _require_same_origin(request, service.settings)
+    try:
+        identity = await service.authenticate_session(
+            db,
+            request.cookies.get(service.settings.session_cookie_name),
+            None,
+            "GET",
+        )
+        token = await service.rotate_csrf_token(db, identity)
+    except AuthenticationRejected:
+        raise HTTPException(status_code=401, detail="Authentication required") from None
+    response.headers["Cache-Control"] = "no-store"
+    return CsrfTokenResponse(csrf_token=token)
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

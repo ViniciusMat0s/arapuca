@@ -244,6 +244,8 @@ td .empty-state { min-height: 158px; }
 .not-found > svg { color: var(--accent); }
 .not-found h1 { margin: 0; color: #e9eef5; font-size: 25px; }
 .not-found p { margin: 0 0 9px; font-size: 12px; }
+.session-status { display: grid; min-height: 180px; align-content: center; justify-items: center; gap: 12px; color: #aab7c8; text-align: center; }
+.login-panel .session-status { width: min(100%, 420px); }
 
 @media (max-width: 1050px) {
   .metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

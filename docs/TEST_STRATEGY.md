@@ -26,7 +26,7 @@
 - Testes ASGI devem provar login genérico, ausência de sessão, expiração absoluta/inativa, revogação, rotação de sessão, CSRF e Origin obrigatórios.
 - Cobrir TOTP inválido/replay, códigos de recuperação de uso único, segredo TOTP cifrado, recuperação de senha genérica/de uso único, rate limit, MFA obrigatório para administrador, RBAC, IDOR e elevação de privilégio.
 - Unitários com SQLite/relógio e SMTP/Redis controlados verificam caminhos de falha; eles não comprovam concorrência de PostgreSQL, entrega de e-mail, persistência Redis nem configuração TLS real.
-- Depois do PROMPT 07 e do deployment, verificar restauração de sessão, cookie same-origin, proxy HTTPS e operação nos três sistemas. O backend atual ocorreu em Windows nativo; macOS/Linux permanecem pendentes.
+- Depois do PROMPT 07, validar restauração de sessão, cookie same-origin e proxy em browser real. No deployment, verificar HTTPS/TLS e operação nos três sistemas. O backend atual ocorreu em Windows nativo; macOS/Linux permanecem pendentes.
 
 ## Interface React (PROMPT 06)
 
@@ -34,6 +34,13 @@
 - `jest-axe` verifica o shell público e estado vazio. ESLint inclui regras React Hooks; TypeScript `strict`, controles semânticos na revisão e build Vite são checks obrigatórios.
 - Build e testes foram executados no Windows nativo com Node 24.15.0/npm 11.12.1. macOS/Linux e navegador real não foram executados; responsividade foi revisada em CSS nos breakpoints declarados, não medida em dispositivos físicos.
 - Os estados vazios não substituem testes de integração API↔frontend do PROMPT 07. Não há APIs de dados para popular tabelas/gráficos.
+
+## Cliente API e autenticação frontend (PROMPT 07)
+
+- Cobrir JSON válido/inválido, URL de API same-origin, timeout, abort/cancelamento, erro de rede, mapeamentos 401/403/404/409/422/500, CSRF e 204 sem JSON.
+- Testar restauração por `/auth/me` seguida por rotação CSRF, login, logout com token em memória, sessão expirada sem loop e falha de verificação com retry explícito.
+- Backend: testar endpoint CSRF sem Origin, sessão ausente, rotação invalida o token anterior, token novo permite logout e resposta usa `Cache-Control: no-store`.
+- Mocks validam contrato local do cliente; ainda falta teste browser real entre Vite/proxy e FastAPI. APIs de recursos inexistentes seguem sem integração.
 | Supply chain | Dependências/imagens/config | Lockfile reproduzível; scan de dependências, segredos, containers e IaC; exceções com validade e responsável |
 
 ## Casos obrigatórios derivados do plano

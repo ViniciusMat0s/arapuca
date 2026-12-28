@@ -55,10 +55,10 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 
 ## ADR-006 — Frontend/API e configuração de origem
 
-- **Estado:** Implementação de desenvolvimento no PROMPT 06; topologia de produção pendente.
+- **Estado:** implementada nos PROMPTS 06–07; topologia de produção pendente.
 - **Contexto:** backend usa cookie HttpOnly e CSRF; o plano indica `/api` e `credentials: same-origin`; Compose e produção ainda não definem um proxy validado.
-- **Decisão local:** o cliente usa caminho relativo `/api`, `credentials: same-origin` e um proxy Vite para o backend durante desenvolvimento. O token CSRF fica em memória e vai no header de logout. Não há variáveis `VITE_*` nem armazenamento de sessão em Web Storage.
-- **Ainda pendente:** sessão atual após reload, timeout/retries e integração completa com TanStack Query ficam no PROMPT 07; reverse proxy de produção, TLS, CSP e origens precisam de decisão e teste no ambiente real.
+- **Decisão local:** o cliente usa `/api` same-origin por padrão, `credentials: same-origin`, proxy Vite para desenvolvimento e `VITE_API_BASE_URL` opcional que aceita somente caminho relativo sem segredo. O cliente usa timeout/AbortController e TanStack Query; dados de sessão e CSRF existem apenas no cache em memória. `/auth/me` restaura a identidade; `POST /auth/session/csrf` valida Origin e emite novo CSRF após reload.
+- **Ainda pendente:** reverse proxy de produção, TLS, CSP e origens precisam de decisão e teste no ambiente real.
 
 ## ADR-015 — Design system e estados de dados ausentes
 
@@ -67,6 +67,13 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 - **Decisão local:** usar React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form/Zod, Recharts lazy, Lucide e Tailwind CSS, com dependências exatas em `frontend/package-lock.json`. Páginas sem contrato exibem estado vazio e não recebem registros de demonstração.
 - **Direção visual proposta:** base escura de baixa distração, acento menta, tipografia de sistema, tabelas compactas e estados acessíveis. Breakpoints atuais são 1050, 760 e 420 pixels.
 - **Aceite posterior:** validar fluxo visual com usuários, navegador real, teclado/leitor de tela e todos os endpoints antes de declarar a interface final.
+
+## ADR-016 — Restauração segura do token CSRF no cliente
+
+- **Estado:** adotada localmente no PROMPT 07; requer revisão de segurança contínua.
+- **Contexto:** o backend retorna CSRF no login, guarda apenas seu digest e exige header em operações de estado. `/auth/me` restaura a identidade após reload, mas não retorna CSRF; persistir o token no navegador violaria os requisitos.
+- **Decisão:** `POST /auth/session/csrf` exige cookie de sessão válido e Origin same-origin ou explicitamente configurada em CORS, troca atomicamente o digest CSRF e responde `Cache-Control: no-store`. O frontend solicita esse token após `/auth/me` e mantém valor apenas no cache TanStack Query em memória. A rotação invalida o token anterior.
+- **Limites:** reload simultâneo em múltiplas abas pode invalidar um token CSRF de outra aba; sincronização entre abas não foi implementada. CSP e validação com navegador/proxy de produção permanecem pendentes.
 
 ## ADR-007 — Versões, lockfiles e cadeia de suprimentos
 

@@ -39,6 +39,10 @@ class AuthenticatedResponse(BaseModel):
     csrf_token: str
 
 
+class CsrfTokenResponse(BaseModel):
+    csrf_token: str
+
+
 class MfaEnrollmentResponse(BaseModel):
     secret: str
     provisioning_uri: str

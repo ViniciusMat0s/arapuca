@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Vite binds to `127.0.0.1:5173`. It proxies `/api` and `/health` to `http://127.0.0.1:8000`. To use a different backend address, set the non-secret Vite server setting `AUTHLAB_DEV_API_TARGET` before starting Vite. No `VITE_*` variable is defined or used. The backend must be running for login; resource pages show explicit empty states until their APIs exist.
+Vite binds to `127.0.0.1:5173`. It proxies `/api` and `/health` to `http://127.0.0.1:8000`. To use a different backend address, set the non-secret Vite server setting `AUTHLAB_DEV_API_TARGET` before starting Vite. For a same-origin API path other than `/api`, set the non-secret client setting `VITE_API_BASE_URL`; it accepts a relative path only, never an origin or credential. Do not put secrets in any Vite variable. The backend must be running for authentication; resource pages show explicit empty states until their APIs exist.
 
 Validate changes with:
 
@@ -29,9 +29,9 @@ npm audit
 
 ## Session and API boundary
 
-The login and logout UI calls the existing `/api/auth/login` and `/api/auth/logout` endpoints with `credentials: "same-origin"`. The session cookie is set by the backend and remains HttpOnly. The CSRF token returned by login is held only in React memory and sent in `X-CSRF-Token` for logout; it is not written to localStorage or sessionStorage. A browser reload currently returns to login even if the HttpOnly cookie remains valid; session restoration and broader TanStack Query integration belong to the following API integration stage.
+The typed API client uses `credentials: "same-origin"`, a 10-second default timeout, AbortController cancellation, safe JSON serialization, and generic errors. TanStack Query calls `/api/auth/me` on startup and then `POST /api/auth/session/csrf` to rotate and reacquire a CSRF token after reload. This endpoint validates the `Origin` header against same-origin or explicitly configured CORS origins, requires the HttpOnly session cookie, stores only the CSRF digest, and returns `Cache-Control: no-store`. The CSRF value stays in the in-memory session query cache and is sent in `X-CSRF-Token` for logout. It is not written to localStorage or sessionStorage. A 401 clears the in-memory session and returns to login; a login 401 does not dispatch a session-expired redirect. A 403 maps to an access-denied message.
 
-The login form uses Zod and React Hook Form for feedback. The backend remains authoritative. API errors are mapped to generic messages for 401, 403, 404, 409, 422, server, and network failures; response bodies are not displayed. Password recovery UI is an informational handoff until its full frontend flow is integrated.
+The login form uses Zod and React Hook Form for feedback. The backend remains authoritative. API errors are mapped to generic messages for 401, 403, 404, 409, 422, server, network, timeout, and cancellation; response bodies are not displayed. Password recovery UI is an informational handoff until its full frontend flow is integrated.
 
 ## Visual system and accessibility
 

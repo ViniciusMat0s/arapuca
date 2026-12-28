@@ -1,11 +1,11 @@
-import type { AuthenticatedResponse, LoginRequest, SessionUser } from '../types/auth';
+import type { AuthenticatedResponse, ClientSession, LoginRequest, SessionUser } from '../types/auth';
 import { apiRequest } from './api';
 
 export const authService = {
   login(input: LoginRequest): Promise<AuthenticatedResponse> {
     return apiRequest<AuthenticatedResponse>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify(input),
+      json: input,
     });
   },
 
@@ -15,5 +15,14 @@ export const authService = {
 
   currentUser(): Promise<SessionUser> {
     return apiRequest<SessionUser>('/auth/me');
+  },
+
+  async currentSession(signal?: AbortSignal): Promise<ClientSession> {
+    const user = await apiRequest<SessionUser>('/auth/me', { signal });
+    const csrf = await apiRequest<{ csrf_token: string }>('/auth/session/csrf', {
+      method: 'POST',
+      signal,
+    });
+    return { user, csrfToken: csrf.csrf_token };
   },
 };

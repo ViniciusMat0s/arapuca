@@ -17,3 +17,8 @@ export interface AuthenticatedResponse {
   user: SessionUser;
   csrf_token: string;
 }
+
+export interface ClientSession {
+  user: SessionUser;
+  csrfToken: string;
+}

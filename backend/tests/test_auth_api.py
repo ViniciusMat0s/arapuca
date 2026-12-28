@@ -160,6 +160,57 @@ def test_csrf_required_logout_revokes_session(auth_system) -> None:
     assert client.get("/api/auth/me").status_code == 401
 
 
+def test_csrf_refresh_requires_same_origin_and_rotates_token(auth_system) -> None:
+    client, _, _, _, secret, _ = auth_system
+    step = int(time.time() // 30)
+    authenticated = login(client, "synthetic admin password 7!", totp_for_step(secret, step))
+    old_csrf = authenticated.json()["csrf_token"]
+
+    assert client.post("/api/auth/session/csrf").status_code == 403
+    refreshed = client.post("/api/auth/session/csrf", headers={"Origin": "http://testserver"})
+    assert refreshed.status_code == 200
+    assert refreshed.headers["cache-control"] == "no-store"
+    new_csrf = refreshed.json()["csrf_token"]
+    assert new_csrf != old_csrf
+    assert client.post("/api/auth/logout", headers={"X-CSRF-Token": old_csrf}).status_code == 401
+    assert client.post("/api/auth/logout", headers={"X-CSRF-Token": new_csrf}).status_code == 204
+
+
+def test_csrf_refresh_rejects_missing_session(auth_system) -> None:
+    client, *_ = auth_system
+    response = client.post("/api/auth/session/csrf", headers={"Origin": "http://testserver"})
+    assert response.status_code == 401
+
+
+def test_csrf_refresh_rejects_cross_origin(auth_system) -> None:
+    client, *_ = auth_system
+    response = client.post(
+        "/api/auth/session/csrf", headers={"Origin": "https://untrusted.invalid"}
+    )
+    assert response.status_code == 403
+
+
+def test_csrf_rotation_rejects_a_session_revoked_during_rotation(auth_system) -> None:
+    client, factory, service, _, secret, _ = auth_system
+    authenticated = login(
+        client,
+        "synthetic admin password 7!",
+        totp_for_step(secret, int(time.time() // 30)),
+    )
+    raw_cookie = client.cookies.get(service.settings.session_cookie_name)
+    csrf = authenticated.json()["csrf_token"]
+    assert raw_cookie
+
+    async def revoke_and_rotate() -> None:
+        async with factory() as session:
+            identity = await service.authenticate_session(session, raw_cookie, csrf, "GET")
+            await service.logout(session, identity)
+            with pytest.raises(AuthenticationRejected):
+                await service.rotate_csrf_token(session, identity)
+
+    asyncio.run(revoke_and_rotate())
+
+
 def test_absolute_expiry_and_revocation_are_enforced(auth_system) -> None:
     client, factory, service, _, secret, _ = auth_system
     response = login(
