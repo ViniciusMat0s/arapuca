@@ -6,6 +6,10 @@ import type { ClientSession, LoginRequest } from '../types/auth';
 
 const sessionKey = ['auth', 'session'] as const;
 
+function clearPrincipalQueries(queryClient: ReturnType<typeof useQueryClient>): void {
+  queryClient.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== 'auth' });
+}
+
 interface AuthContextValue {
   session: ClientSession | null;
   user: ClientSession['user'] | null;
@@ -39,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const loginMutation = useMutation({
     mutationFn: authService.login,
     onSuccess: (result) => {
+      clearPrincipalQueries(queryClient);
       queryClient.setQueryData<ClientSession>(sessionKey, {
         user: result.user,
         csrfToken: result.csrf_token,
@@ -51,9 +56,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const session = queryClient.getQueryData<ClientSession | null>(sessionKey);
       if (session) await authService.logout(session.csrfToken);
     },
-    onSuccess: () => queryClient.setQueryData<ClientSession | null>(sessionKey, null),
+    onSuccess: () => {
+      clearPrincipalQueries(queryClient);
+      queryClient.setQueryData<ClientSession | null>(sessionKey, null);
+    },
     onError: (error) => {
       if (error instanceof ApiError && error.kind === 'unauthorized') {
+        clearPrincipalQueries(queryClient);
         queryClient.setQueryData<ClientSession | null>(sessionKey, null);
       }
     },
@@ -62,6 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const clearExpiredSession = () => {
       if (queryClient.getQueryData<ClientSession | null>(sessionKey)) {
+        clearPrincipalQueries(queryClient);
         queryClient.setQueryData<ClientSession | null>(sessionKey, null);
       }
     };
