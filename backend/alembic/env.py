@@ -5,11 +5,12 @@ from logging.config import fileConfig
 
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
 import app.models  # noqa: F401
 from alembic import context
 from app.core.config import get_settings
+from app.core.database import database_connect_args
 from app.models import Base  # type: ignore[attr-defined]
 
 config = context.config
@@ -43,13 +44,10 @@ async def run_async_migrations() -> None:
     settings = get_settings()
     if settings.database_url is None:
         raise RuntimeError("AUTHLAB_DATABASE_URL is required for migrations")
-    config.set_main_option(
-        "sqlalchemy.url", settings.database_url.get_secret_value().replace("%", "%%")
-    )
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    connectable = create_async_engine(
+        settings.database_url.get_secret_value(),
         poolclass=pool.NullPool,
+        connect_args=database_connect_args(settings),
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

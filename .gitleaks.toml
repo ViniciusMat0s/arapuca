@@ -1,0 +1,18 @@
+title = "AuthLab secret scanning with reviewed public image reference"
+minVersion = "v8.25.0"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Public Valkey tag verified in ADR-018; extracted value and exact file scope only"
+targetRules = ["generic-api-key"]
+condition = "AND"
+# Regexes target the extracted secret by default, not the full line. A real
+# credential on the same line remains detectable. New tags require review.
+regexes = ['''^8\.1\.13-alpine3\.25$''']
+paths = [
+  '''(?:^|[\\/])docker-compose\.yml$''',
+  '''(?:^|[\\/])infrastructure[\\/]compose\.valkey-evaluation\.yml$''',
+  '''(?:^|[\\/])docs[\\/](?:ADR|CONTAINERS|IMPLEMENTATION_STATUS)\.md$''',
+]

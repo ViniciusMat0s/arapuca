@@ -32,7 +32,12 @@ class EnvironmentAccessService:
         owner = await session.scalar(
             select(Environment.id)
             .join(User, User.id == Environment.owner_user_id)
-            .where(Environment.id == environment_id, User.id == user_id, User.is_active.is_(True))
+            .where(
+                Environment.id == environment_id,
+                Environment.status == "active",
+                User.id == user_id,
+                User.is_active.is_(True),
+            )
         )
         grant = await session.scalar(
             select(Permission.id)

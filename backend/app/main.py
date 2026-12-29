@@ -14,10 +14,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
+from app.api.lab import router as lab_router
 from app.core.config import Settings, get_settings
+from app.core.database import database_connect_args
 from app.core.health import DependencyReadiness, ReadinessChecker
 from app.core.logging import configure_logging
 from app.services.authentication import AuthenticationService
+from app.services.lab_policy import load_policy
 from app.services.rate_limit import InMemoryRateLimiter, RedisRateLimiter
 from app.services.reset_delivery import SmtpPasswordResetDelivery
 
@@ -60,7 +63,11 @@ def create_app(
             application.state.db_session_factory = None
         engine = None
         if config.database_url is not None and application.state.db_session_factory is None:
-            engine = create_async_engine(config.database_url.get_secret_value(), pool_pre_ping=True)
+            engine = create_async_engine(
+                config.database_url.get_secret_value(),
+                pool_pre_ping=True,
+                connect_args=database_connect_args(config),
+            )
             application.state.db_session_factory = async_sessionmaker(
                 engine, expire_on_commit=False
             )
@@ -83,6 +90,7 @@ def create_app(
         lifespan=lifespan,
     )
     application.state.auth_service = authentication
+    application.state.lab_policy = load_policy(config.lab_policy_file)
 
     health_router = APIRouter()
     business_router = APIRouter()
@@ -109,6 +117,7 @@ def create_app(
     application.include_router(business_router, prefix="/api")
     application.include_router(auth_router, prefix="/api")
     application.include_router(admin_router, prefix="/api")
+    application.include_router(lab_router, prefix="/api")
 
     if config.cors_origins:
         application.add_middleware(

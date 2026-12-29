@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import (
     JSON,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -50,6 +51,9 @@ class Target(CreatedAtMixin, Base):
     host: Mapped[str] = mapped_column(String(253), nullable=False)
     port: Mapped[int] = mapped_column(Integer, nullable=False)
     authorization_ref: Mapped[str] = mapped_column(String(256), nullable=False)
+    profile_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    protocol: Mapped[str] = mapped_column(String(8), nullable=False, server_default=text("'http'"))
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
     environment: Mapped[Environment] = relationship(back_populates="targets")
     campaigns: Mapped[list[Campaign]] = relationship(back_populates="target")
 
@@ -71,6 +75,10 @@ class Campaign(CreatedAtMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(160), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, server_default=text("'draft'"))
+    probe_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    lab_authorized: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     target: Mapped[Target] = relationship(back_populates="campaigns")
     tasks: Mapped[list[CampaignTask]] = relationship(back_populates="campaign")
 

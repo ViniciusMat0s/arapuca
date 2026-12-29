@@ -1,6 +1,8 @@
 # Deployment and runtime configuration
 
-This document describes the backend configuration boundary. It does not define a production topology or claim that PostgreSQL, Redis, Vault, or Docker deployment has been implemented.
+The private VPS integration and its operating limits are documented in [VPS_INTEGRATION.md](VPS_INTEGRATION.md); validation and gate evidence are in [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+
+This document describes the backend configuration boundary. PostgreSQL, Valkey, backend and frontend now run in a separate private Compose project on the authorized VPS. Production topology and Vault integration remain pending.
 
 ## Environments
 
@@ -18,7 +20,7 @@ Set `AUTHLAB_ENVIRONMENT` to the selected environment. The accepted setting name
 
 ## Runtime secret sources
 
-Secrets can be injected as process environment variables or supplied as files in a mounted directory selected by `AUTHLAB_SECRETS_DIR`. For file injection, use files named `AUTHLAB_DATABASE_URL` and `AUTHLAB_REDIS_URL`, with each file containing one complete connection URL. The environment values take precedence over mounted files. Do not print these values or include them in shell history, command arguments, logs, diagnostics, source control, or images.
+Secrets can be injected as process environment variables or supplied as files in a mounted directory selected by `AUTHLAB_SECRETS_DIR`. Existing deployments may provide a complete URL in `AUTHLAB_DATABASE_URL` as a mounted secret file. The local Compose setup instead provides a credential-free `AUTHLAB_DATABASE_URL` and a separate `AUTHLAB_DATABASE_PASSWORD_FILE`; SQLAlchemy passes the mounted password through driver `connect_args`, not through the URL or process environment. The environment values take precedence over mounted files. Do not print secret values or include them in shell history, command arguments, logs, diagnostics, source control, or images.
 
 The settings object stores connection URLs as `SecretStr`; validation messages use generic errors and hide input values. Each deployment must provision distinct values through its own protected mechanism. On Windows, protect local files with user-specific ACLs. On Kali/Linux, restrict mount permissions to the service account.
 
@@ -26,11 +28,11 @@ The settings object stores connection URLs as `SecretStr`; validation messages u
 
 Vault integration is a future deployment decision. The application does not connect to Vault and no Vault token or client is implemented. A deployment agent may retrieve a secret using its approved workload identity and inject it into the process or mount files before starting the application.
 
-Docker Secrets can provide files to a container at runtime; when container deployment is added, mount only the required secret files and set `AUTHLAB_SECRETS_DIR` to that mount. Do not bake secret files into an image. Docker Compose and service manifests are not part of this phase.
+Docker Secrets provide the database password and authentication encryption key as runtime files in the local Compose configuration. The backend sets `AUTHLAB_SECRETS_DIR=/run/secrets`; `AUTHLAB_AUTH_ENCRYPTION_KEY` is loaded from a mounted file and `AUTHLAB_DATABASE_PASSWORD_FILE` points to a separate mounted password. The Compose file binds host ports to loopback and is a development baseline only. No secret file is baked into an image. Vault integration, production topology, and release image digests remain future work.
 
 ## Local native run (Windows, macOS, Linux)
 
-From `backend/`, run `uv sync --locked`, then `uv run uvicorn app.main:app --reload`. This Python application is designed to run natively on Windows and macOS as well as Linux; the current implementation session validated Windows only. The process environment can set non-secret options directly. Keep service URLs out of command-line literals; use a protected local injection mechanism. PostgreSQL and Redis may be remote or locally provisioned on the developer's supported OS. Kali is reserved for isolated Linux lab services and end-to-end checks when those lab components are implemented.
+From `backend/`, run `uv sync --locked`, then `uv run uvicorn app.main:app --reload`. Native Windows and containerized Linux VPS execution were validated; macOS remains pending. The process environment can set non-secret options directly. Keep service URLs out of command-line literals; use a protected local injection mechanism. PostgreSQL and a Redis-protocol cache may be remote or locally provisioned on the developer's supported OS. Kali is one supported Linux integration-test environment when those lab components are implemented, not a runtime requirement for users.
 
 ## PostgreSQL schema (PROMPT 04)
 
