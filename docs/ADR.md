@@ -27,10 +27,16 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 
 ## ADR-003 — Sessão administrativa e MFA
 
-- **Estado:** Proposta, ainda não implementada.
-- **Proposta:** Argon2id, sessões opacas server-side, cookies HttpOnly/Secure/SameSite, CSRF e MFA para administradores; evitar JWT longo em localStorage.
-- **Questões:** duração absoluta/inativa, bootstrap de administrador, TOTP/recovery, proteção contra abuso e UX de recuperação.
-- **Aceite:** requisitos revistos contra ASVS aplicável e suíte negativa implementada.
+- **Estado:** Implementado no PROMPT 05; revisão independente do projeto e integração de implantação pendentes.
+- **Decisão técnica desta etapa:** Argon2id parametrizado; cookie opaco aleatório, apenas SHA-256 do valor persistido; expiração absoluta/inativa, rotação e revogação; CSRF sincronizado e validação de Origin em POST; TOTP com AES-GCM e códigos de recuperação derivados de uso único; Redis em runtime implantado para rate limit; RBAC validado no backend.
+- **Bootstrap:** comando único `python -m app.cli bootstrap-admin`, senha lida por prompt oculto; TOTP inicial e códigos de recuperação são exibidos uma vez. Sem usuário ou senha padrão.
+- **Limitações/decisões abertas:** rotação/backup da chave, política de retenção de sessões/auditoria, integração de entrega de e-mail, parâmetros de rate limit por risco e teste real em PostgreSQL/Redis/TLS.
+
+## ADR-014 — Recuperação e bootstrap IAM
+
+- **Estado:** Implementado no PROMPT 05; alternativa operacional não validada em staging.
+- **Decisão técnica desta etapa:** tokens de recuperação aleatórios são persistidos como digest, de uso único e expirados; o token é enviado no fragmento da URL de recuperação para evitar inclusão em logs HTTP. Entrega SMTP requer STARTTLS e segredo runtime quando configurado. As respostas da requisição de recuperação são genéricas.
+- **Proposta de operação:** usar URL pública HTTPS, conta SMTP dedicada e canal de custódia separado para o TOTP e códigos emitidos no bootstrap. A organização ainda precisa aprovar entrega, retenção e procedimento de perda/rotação da chave.
 
 ## ADR-004 — Proteção e gestão de chaves
 
@@ -49,10 +55,25 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 
 ## ADR-006 — Frontend/API e configuração de origem
 
-- **Estado:** Pendente de decisão.
-- **Contexto:** exemplo usa `credentials: same-origin`, porém o Compose não define proxy; README não determina origem final.
-- **Proposta:** preferir same-origin/reverse proxy se suportado pela implantação, para reduzir superfície de CORS; sem decisão final.
-- **Aceite:** topologia e CSP/CORS/CSRF documentados e testados no ambiente escolhido.
+- **Estado:** implementada nos PROMPTS 06–07; topologia de produção pendente.
+- **Contexto:** backend usa cookie HttpOnly e CSRF; o plano indica `/api` e `credentials: same-origin`; Compose e produção ainda não definem um proxy validado.
+- **Decisão local:** o cliente usa `/api` same-origin por padrão, `credentials: same-origin`, proxy Vite para desenvolvimento e `VITE_API_BASE_URL` opcional que aceita somente caminho relativo sem segredo. O cliente usa timeout/AbortController e TanStack Query; dados de sessão e CSRF existem apenas no cache em memória. `/auth/me` restaura a identidade; `POST /auth/session/csrf` valida Origin e emite novo CSRF após reload.
+- **Ainda pendente:** reverse proxy de produção, TLS, CSP e origens precisam de decisão e teste no ambiente real.
+
+## ADR-015 — Design system e estados de dados ausentes
+
+- **Estado:** Implementação inicial no PROMPT 06; proposta visual sujeita a revisão de produto.
+- **Contexto:** os endpoints de environments, targets, campaigns, workers, analysis, findings e reports ainda não existem.
+- **Decisão local:** usar React 19, TypeScript, Vite, React Router, TanStack Query, React Hook Form/Zod, Recharts lazy, Lucide e Tailwind CSS, com dependências exatas em `frontend/package-lock.json`. Páginas sem contrato exibem estado vazio e não recebem registros de demonstração.
+- **Direção visual proposta:** base escura de baixa distração, acento menta, tipografia de sistema, tabelas compactas e estados acessíveis. Breakpoints atuais são 1050, 760 e 420 pixels.
+- **Aceite posterior:** validar fluxo visual com usuários, navegador real, teclado/leitor de tela e todos os endpoints antes de declarar a interface final.
+
+## ADR-016 — Restauração segura do token CSRF no cliente
+
+- **Estado:** adotada localmente no PROMPT 07; requer revisão de segurança contínua.
+- **Contexto:** o backend retorna CSRF no login, guarda apenas seu digest e exige header em operações de estado. `/auth/me` restaura a identidade após reload, mas não retorna CSRF; persistir o token no navegador violaria os requisitos.
+- **Decisão:** `POST /auth/session/csrf` exige cookie de sessão válido e Origin same-origin ou explicitamente configurada em CORS, troca atomicamente o digest CSRF e responde `Cache-Control: no-store`. O frontend solicita esse token após `/auth/me` e mantém valor apenas no cache TanStack Query em memória. A rotação invalida o token anterior.
+- **Limites:** reload simultâneo em múltiplas abas pode invalidar um token CSRF de outra aba; sincronização entre abas não foi implementada. CSP e validação com navegador/proxy de produção permanecem pendentes.
 
 ## ADR-007 — Versões, lockfiles e cadeia de suprimentos
 
@@ -82,3 +103,21 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 - **Requisito:** inicialização única e explícita, sem credenciais padrão ou segredo embutido. Um segredo deve ser fornecido fora do repositório, usado de forma controlada, não registrado em logs e invalidado/removido após bootstrap. A criação deve gerar evento de auditoria.
 - **Alternativas a avaliar:** comando CLI executado por operador local versus fluxo administrativo protegido de primeira inicialização. Não escolher até revisar o threat model e a operação Windows/Kali.
 - **Aceite:** procedimento testado em ambiente descartável, replay negado, segredo ausente/inválido falha fechado e trilha auditável sem material secreto.
+
+## ADR-011 — Revisão técnica e publicação por etapa
+
+- **Estado:** Aceita pelo proprietário em 2026-12-26; aplicar às etapas futuras.
+- **Contexto:** o fluxo anterior pedia aprovação independente, mas o proprietário quer que o estudo seja conduzido por prompts e revisão técnica do Codex.
+- **Decisão:** cada prompt concluído recebe revisão técnica documentada pelo Codex, com testes, lint, SAST, SCA, IaC, scanners e revisão manual do diff conforme aplicabilidade. Após G1 aprovado, Codex cria commit assinado e envia ao GitHub diretamente na branch de trabalho linear já autorizada. PR/merge não são etapas obrigatórias. Revisão humana independente não é requisito padrão.
+- **Limites:** não chamar revisão de IA de independente nem de garantia de segurança. Não ignorar falhas, expor passphrase, contornar proteções do GitHub ou checks configurados. Se assinatura ou acesso ao remoto não puderem ser usados, manter local e reportar bloqueio. Não publicar direto em `main`/`develop`; manter o histórico das etapas numa branch de trabalho.
+- **G3:** verificar após push que o SHA remoto corresponde ao commit revisado e registrar checks aplicáveis; PR só quando o proprietário solicitar. G4 continua exigido para release.
+- **PR #1:** foi merged antes desta decisão, sem review GitHub e sem checks. A revisão Codex desta etapa é pós-merge; registrar como exceção de sequência, sem reescrever o histórico.
+- **Aceite futuro:** revisão técnica concluída antes do commit, scans/testes aplicáveis registrados, commit assinado, push ao branch autorizado e G0–G4 rastreáveis sem PR/merge obrigatório.
+
+## ADR-012 — Modelo relacional inicial (proposta)
+
+Estado: proposta em implementação, aguardando validação em PostgreSQL descartável. UUID, RBAC por tabelas de junção e ownership por ambiente foram escolhidos para a migration inicial. `role_permissions` é uma tabela adicional necessária ao relacionamento pedido. A autorização inicial exige propriedade do ambiente e permissão correspondente; compartilhamento/tenant não foi decidido. Chaves permanecem fora do banco e apenas versões/referências são registradas. Rever após integração PostgreSQL na Kali.
+
+## ADR-013 — Plataformas de execução da aplicação
+
+Estado: direção aprovada pelo proprietário nesta etapa. A aplicação deverá executar nativamente em Windows e macOS além de Linux, conforme compatibilidade das dependências. WSL não é requisito. Kali é um ambiente de laboratório para serviços Linux isolados e validação end-to-end posterior; não é o único runtime suportado nem pré-requisito para desenvolvimento. A validação desta etapa foi feita em Windows; macOS ainda precisa ser verificado em CI ou máquina correspondente.

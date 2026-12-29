@@ -274,65 +274,15 @@ The project uses the following technical references, among others:
 
 ## Development environment
 
-### Planned requirements
+### Development environment
 
-- Windows 11 with WSL2, or a compatible Linux environment.
-- Docker Desktop or Docker Engine with Docker Compose.
-- Python and the `uv` package manager.
-- Node.js and npm.
-- Git.
+The application is intended to run natively on Windows, macOS, and Linux using platform-supported Python/Node tooling; WSL is not required for Windows development. Kali is reserved for isolated Linux lab services and later end-to-end lab integration. The backend foundation uses Python 3.12+ and `uv`; Node.js/npm and container tooling are for later phases.
 
-### Local services
+### Current execution status
 
-| Service | Purpose |
-|---|---|
-| FastAPI Backend | API and business logic |
-| React Frontend | Web interface |
-| PostgreSQL | Persistence |
-| Redis | Queues and distributed-execution support |
-| Celery Workers | Asynchronous processing |
+This repository is being built prompt by prompt. The backend API foundation and initial React/TypeScript interface are available. PostgreSQL/Redis lab services, resource APIs, workers, and container orchestration have not been implemented. See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md) for native development and checks. Frontend resource pages show typed empty states until their APIs exist. Kali is reserved for isolated Linux lab services and later end-to-end checks; it is not the only supported runtime platform. The contribution workflow and test strategy are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
 
-### Startup
-
-The commands below describe the planned development workflow. They depend on the implementation of the corresponding files, services, and configuration.
-
-```powershell
-# Infrastructure
-docker compose config
-docker compose build
-docker compose up -d
-docker compose ps
-```
-
-Backend:
-
-```powershell
-cd backend
-uv sync --locked
-uv run uvicorn app.main:app --reload
-```
-
-Frontend:
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-To inspect service logs:
-
-```powershell
-docker compose logs --tail=100
-```
-
-To stop the services:
-
-```powershell
-docker compose down
-```
-
-> **Warning:** do not use `docker compose down -v` during normal development. This option removes volumes and may delete persistent data.
+When Linux services are added, run them only in the authorized Kali VM. Do not expose lab services to public networks or use real accounts or targets.
 
 ---
 

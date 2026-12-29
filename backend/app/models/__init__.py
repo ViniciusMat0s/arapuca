@@ -1,0 +1,57 @@
+"""Persistence models and SQLAlchemy metadata."""
+
+from app.models.base import Base
+from app.models.domain import (
+    AuditLog,
+    Campaign,
+    CampaignTask,
+    EncryptionKeyVersion,
+    Environment,
+    Evidence,
+    Finding,
+    Report,
+    SimulatedSession,
+    SyntheticAccount,
+    Target,
+    TestEvent,
+    Worker,
+)
+from app.models.identity import (
+    AuthBootstrap,
+    AuthSession,
+    PasswordResetToken,
+    Permission,
+    RecoveryCode,
+    Role,
+    RolePermission,
+    TotpCredential,
+    User,
+    UserRole,
+)
+
+__all__ = [
+    "AuditLog",
+    "AuthBootstrap",
+    "AuthSession",
+    "Campaign",
+    "CampaignTask",
+    "EncryptionKeyVersion",
+    "Environment",
+    "Base",
+    "Evidence",
+    "Finding",
+    "Permission",
+    "PasswordResetToken",
+    "RecoveryCode",
+    "Report",
+    "Role",
+    "RolePermission",
+    "SimulatedSession",
+    "SyntheticAccount",
+    "Target",
+    "TestEvent",
+    "TotpCredential",
+    "User",
+    "UserRole",
+    "Worker",
+]

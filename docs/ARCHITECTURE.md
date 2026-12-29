@@ -69,6 +69,10 @@ As etapas acima são propostas; sem API/código não há fluxo implementado.
 
 Auditar alterações administrativas, IAM, ambientes, campanhas, execuções e exportações com IDs de correlação. Redigir senha, token, cookie completo, chave e payload sensível antes de persistir/logar. Limites de tamanho, tempo, concorrência e recursos devem ser impostos no backend e no ambiente de execução. Não tratar diagrama, scan ou pipeline como prova de segurança absoluta.
 
+## Frontend (PROMPTS 06–07)
+
+The React/TypeScript application has public and authenticated layouts, route-level presentation guards, a same-origin `/api` Vite development proxy, and a typed API client. TanStack Query restores identity from `/auth/me`; a same-origin, Origin-checked POST rotates CSRF for the restored session. The backend remains the authorization boundary; frontend route guards are not an access-control mechanism. Session and CSRF values remain in memory only. Resource APIs still do not exist. Production reverse-proxy, TLS, CSP, and API-origin behavior remain deployment decisions, not inferred from the development proxy.
+
 ## Riscos abertos
 
 O exemplo Compose do plano não constitui implantação funcional: faltam artefatos referenciados, configuração segura de credenciais e roteamento, e não há evidência de isolamento. Este documento não aprova Compose em Windows; execução Linux real deverá ocorrer na Kali depois de hardening e validação.

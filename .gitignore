@@ -35,6 +35,9 @@ service-account*.json
 *.backup
 *.bak
 *.sql.gz
+*dump*.sql
+dump/
+dumps/
 postgres-data/
 redis-data/
 
@@ -48,6 +51,8 @@ ENV/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+.coverage.*
 .hypothesis/
 .tox/
 htmlcov/
