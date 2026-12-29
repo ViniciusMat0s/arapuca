@@ -29,24 +29,38 @@ vault/
 
 # Python artifacts
 __pycache__/
+**/__pycache__/
 *.py[cod]
 .venv/
+**/.venv/
 venv/
+**/venv/
 .pytest_cache/
+**/.pytest_cache/
 .mypy_cache/
+**/.mypy_cache/
 .ruff_cache/
+**/.ruff_cache/
 .coverage
 .coverage.*
 .tox/
+**/.tox/
 htmlcov/
+**/htmlcov/
 
 # Node and frontend artifacts
 node_modules/
+**/node_modules/
 dist/
+**/dist/
 build/
+**/build/
 coverage/
+**/coverage/
 .next/
+**/.next/
 .vite/
+**/.vite/
 
 # Local data, logs, temporary files, and tool caches
 *.sqlite
@@ -68,6 +82,7 @@ logs/
 tmp/
 temp/
 .cache/
+**/.cache/
 .terraform/
 
 # OS noise

@@ -8,6 +8,7 @@ import structlog
 from pydantic import ValidationError
 
 from app.core.config import Settings, get_settings
+from app.core.database import database_connect_args
 
 
 def test_development_can_start_without_optional_services() -> None:
@@ -70,6 +71,43 @@ def test_database_validation_error_does_not_echo_url_or_password() -> None:
 
     assert private_value not in str(captured.value)
     assert "never-log-this-password" not in str(captured.value)
+
+
+def test_database_password_can_be_read_from_a_separate_mounted_file(tmp_path: Path) -> None:
+    password_file = tmp_path / "db_password"
+    password_file.write_text("synthetic-db-password\n", encoding="utf-8")
+    url = "postgresql+asyncpg://authlab@localhost/authlab"
+    settings = Settings(database_url=url, database_password_file=password_file)
+
+    assert settings.database_url is not None
+    assert settings.database_url.get_secret_value() == url
+    assert database_connect_args(settings) == {"password": "synthetic-db-password"}
+
+
+def test_database_password_file_rejects_url_credentials(tmp_path: Path) -> None:
+    password_file = tmp_path / "db_password"
+    password_file.write_text("synthetic-db-password", encoding="utf-8")
+    with pytest.raises(ValidationError, match="must omit credentials"):
+        Settings(
+            database_url="postgresql+asyncpg://authlab:synthetic-db-password@localhost/authlab",
+            database_password_file=password_file,
+        )
+
+
+def test_database_password_file_failure_does_not_emit_secret(tmp_path: Path) -> None:
+    password_file = tmp_path / "db_password"
+    password_file.write_text("synthetic-db-password", encoding="utf-8")
+    settings = Settings(
+        database_url="postgresql+asyncpg://authlab@localhost/authlab",
+        database_password_file=password_file,
+    )
+    password_file.unlink()
+
+    with pytest.raises(
+        RuntimeError, match="AUTHLAB_DATABASE_PASSWORD_FILE is unavailable"
+    ) as captured:
+        database_connect_args(settings)
+    assert "synthetic-db-password" not in str(captured.value)
 
 
 def test_secret_values_are_redacted_in_model_repr_and_json() -> None:

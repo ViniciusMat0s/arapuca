@@ -276,13 +276,13 @@ The project uses the following technical references, among others:
 
 ### Development environment
 
-The application is intended to run natively on Windows, macOS, and Linux using platform-supported Python/Node tooling; WSL is not required for Windows development. Kali is reserved for isolated Linux lab services and later end-to-end lab integration. The backend foundation uses Python 3.12+ and `uv`; Node.js/npm and container tooling are for later phases.
+The application is intended to run natively on Windows, macOS, and Linux using platform-supported Python/Node tooling; WSL is not required for Windows development. Docker Compose is an optional cross-platform way to run its development services on a machine with Docker Engine/Compose (Docker Desktop on Windows/macOS). Kali is one Linux integration-test environment, not a product runtime requirement. The backend foundation uses Python 3.12+ and `uv`.
 
 ### Current execution status
 
-This repository is being built prompt by prompt. The backend API foundation and initial React/TypeScript interface are available. PostgreSQL/Redis lab services, resource APIs, workers, and container orchestration have not been implemented. See [`backend/README.md`](backend/README.md) and [`frontend/README.md`](frontend/README.md) for native development and checks. Frontend resource pages show typed empty states until their APIs exist. Kali is reserved for isolated Linux lab services and later end-to-end checks; it is not the only supported runtime platform. The contribution workflow and test strategy are documented in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
+This repository is being built prompt by prompt. The backend API, React/TypeScript interface, and development Compose baseline are available. Fresh installations use PostgreSQL, Valkey (under the existing `redis` service/client name), backend, and frontend. The hardened runtime was validated on a private Linux VPS; Windows native development remains supported. Existing Redis volumes need a separate migration plan. Workers, lab targets, lab egress validation, and production deployment remain unimplemented or pending. See [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md), [`docs/CONTAINERS.md`](docs/CONTAINERS.md), and [`docs/VPS_INTEGRATION.md`](docs/VPS_INTEGRATION.md) for execution and limits. The inventory is in [`docs/CONTAINER_LICENSES.md`](docs/CONTAINER_LICENSES.md); the AuthLab license itself awaits its rights holder. Frontend resource pages remain empty until their APIs exist. Contribution/testing policies are in [`CONTRIBUTING.md`](CONTRIBUTING.md) and [`docs/TEST_STRATEGY.md`](docs/TEST_STRATEGY.md).
 
-When Linux services are added, run them only in the authorized Kali VM. Do not expose lab services to public networks or use real accounts or targets.
+When Linux lab services are added, validate them in the authorized Kali VM as one supported integration environment. Do not expose lab services to public networks or use real accounts or targets.
 
 ---
 

@@ -7,6 +7,7 @@ from getpass import getpass
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.core.config import get_settings
+from app.core.database import database_connect_args
 from app.services.authentication import AuthenticationRejected, AuthenticationService
 from app.services.rate_limit import InMemoryRateLimiter
 from app.services.totp import provisioning_uri
@@ -22,7 +23,11 @@ async def _bootstrap(email: str, display_name: str) -> None:
     confirmation = getpass("Repeat administrator password: ")
     if password != confirmation:
         raise SystemExit("Passwords did not match")
-    engine = create_async_engine(settings.database_url.get_secret_value(), pool_pre_ping=True)
+    engine = create_async_engine(
+        settings.database_url.get_secret_value(),
+        pool_pre_ping=True,
+        connect_args=database_connect_args(settings),
+    )
     factory = async_sessionmaker(engine, expire_on_commit=False)
     try:
         async with factory() as session:

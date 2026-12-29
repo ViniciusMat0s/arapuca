@@ -1,0 +1,17 @@
+# Private integration only; not a production deployment or a G1 approval.
+# Always use project authlab-vps-integration and the base Compose file.
+# Requires Compose >= 2.24.4. Access frontend through an SSH local forward.
+name: authlab-vps-integration
+
+services:
+  postgres:
+    restart: "no"
+  redis:
+    restart: "no"
+  backend:
+    restart: "no"
+    ports: !override []
+  frontend:
+    restart: "no"
+    ports: !override
+      - "127.0.0.1:18080:8080"

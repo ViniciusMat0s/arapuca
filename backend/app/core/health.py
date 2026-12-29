@@ -8,6 +8,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
 from app.core.config import Settings
+from app.core.database import database_connect_args
 
 
 class ReadinessChecker(Protocol):
@@ -30,7 +31,7 @@ class DependencyReadiness:
             self._engine = create_async_engine(
                 settings.database_url.get_secret_value(),
                 pool_pre_ping=True,
-                connect_args={"timeout": self._timeout},
+                connect_args={"timeout": self._timeout, **database_connect_args(settings)},
             )
         if settings.redis_url is not None:
             self._redis = Redis.from_url(

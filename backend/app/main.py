@@ -15,6 +15,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.core.config import Settings, get_settings
+from app.core.database import database_connect_args
 from app.core.health import DependencyReadiness, ReadinessChecker
 from app.core.logging import configure_logging
 from app.services.authentication import AuthenticationService
@@ -60,7 +61,11 @@ def create_app(
             application.state.db_session_factory = None
         engine = None
         if config.database_url is not None and application.state.db_session_factory is None:
-            engine = create_async_engine(config.database_url.get_secret_value(), pool_pre_ping=True)
+            engine = create_async_engine(
+                config.database_url.get_secret_value(),
+                pool_pre_ping=True,
+                connect_args=database_connect_args(config),
+            )
             application.state.db_session_factory = async_sessionmaker(
                 engine, expire_on_commit=False
             )
