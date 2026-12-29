@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "lab", "staging", "production"] = "development"
     database_url: SecretStr | None = None
     database_password_file: Path | None = None
+    lab_policy_file: Path | None = None
     redis_url: SecretStr | None = None
     session_cookie_name: str = "authlab_session"
     session_ttl_seconds: int = Field(default=1800, ge=60, le=86_400)

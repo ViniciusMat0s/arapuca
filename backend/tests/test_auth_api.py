@@ -88,6 +88,126 @@ def login(client: TestClient, password: str, mfa_code: str | None = None):
     return client.post("/api/auth/login", json=body, headers={"Origin": "http://testserver"})
 
 
+def test_lab_registration_authorization_scope_and_revocation(auth_system, monkeypatch) -> None:
+    from app.models import Campaign, Target
+    from app.services.lab_policy import LabPolicy, TargetProfile
+    from app.services.lab_transport import ProbeResult
+
+    client, factory, _, _, secret, _ = auth_system
+    client.app.state.lab_policy = LabPolicy(
+        enabled=True,
+        max_probes_per_campaign=1,
+        profiles={
+            "juice-shop": TargetProfile(
+                host="juice-shop",
+                protocol="http",
+                port=3000,
+                addresses=("10.253.91.10",),
+                networks=("10.253.91.0/24",),
+                enabled=True,
+            )
+        },
+    )
+    assert (
+        client.post(
+            "/api/admin/environments",
+            json={"name": "synthetic"},
+            headers={"Origin": "http://testserver"},
+        ).status_code
+        == 401
+    )
+    issued = login(
+        client, "synthetic admin password 7!", totp_for_step(secret, int(time.time() // 30))
+    )
+    assert issued.status_code == 200
+    client.headers.update(
+        {"X-CSRF-Token": issued.json()["csrf_token"], "Origin": "http://testserver"}
+    )
+    assert (
+        client.post(
+            "/api/admin/environments",
+            json={"name": "lab"},
+            headers={"Origin": "http://evil.invalid"},
+        ).status_code
+        == 403
+    )
+    env = client.post("/api/admin/environments", json={"name": "synthetic"}).json()["id"]
+    target_url = f"/api/admin/environments/{env}/targets"
+    payload = {
+        "profile_key": "juice-shop",
+        "authorization_ref": "synthetic-approval",
+        "enabled": True,
+    }
+    assert client.post(target_url, json=payload).status_code == 409
+    assert (
+        client.patch(f"/api/admin/environments/{env}", json={"status": "active"}).status_code == 200
+    )
+    assert client.post("/api/admin/environments", json={"name": "synthetic"}).status_code == 409
+    assert (
+        client.post(target_url, json=payload | {"url": "http://example.invalid"}).status_code == 422
+    )
+    assert client.post(target_url, json=payload | {"profile_key": "unapproved"}).status_code == 403
+    registered = client.post(target_url, json=payload)
+    assert registered.status_code == 201
+    target = registered.json()["id"]
+    assert client.post(target_url, json=payload).status_code == 409
+    assert "host" not in registered.json()
+    assert client.get(f"/api/environments/{env}/targets").json()[0]["id"] == target
+    assert client.get(f"/api/environments/{env}/targets?limit=101").status_code == 422
+    assert client.get(f"/api/environments/{uuid4()}/targets").status_code == 404
+
+    async def prepare():
+        async with factory() as db:
+            row = await db.get(Target, UUID(target))
+            environment = await db.get(Environment, UUID(env))
+            campaign = Campaign(
+                target_id=row.id,
+                created_by_id=environment.owner_user_id,
+                name="synthetic",
+                status="queued",
+            )
+            db.add(campaign)
+            await db.commit()
+            return str(campaign.id)
+
+    campaign_id = asyncio.run(prepare())
+    ids = {"environment_id": env, "target_id": target, "campaign_id": campaign_id}
+    assert client.post("/api/lab/probe", json=ids).status_code == 403
+    approval_url = f"/api/admin/campaigns/{campaign_id}/target-authorization"
+    assert client.put(approval_url, json={"enabled": True}).status_code == 200
+    assert client.post("/api/lab/probe", json=ids | {"host": "example.invalid"}).status_code == 422
+
+    async def synthetic_observation(*_args):
+        return ProbeResult("http", 200, 16)
+
+    monkeypatch.setattr("app.services.lab_targets.observe", synthetic_observation)
+    assert client.post("/api/lab/probe", json=ids | {"target_id": str(uuid4())}).status_code == 403
+    assert client.post("/api/lab/probe", json=ids).status_code == 200
+    assert client.post("/api/lab/probe", json=ids).status_code == 403
+    assert client.put(approval_url, json={"enabled": False}).status_code == 200
+    assert client.post("/api/lab/probe", json=ids).status_code == 403
+    assert client.patch(target_url + f"/{target}", json={"enabled": False}).status_code == 200
+    assert client.put(approval_url, json={"enabled": True}).status_code == 403
+    assert (
+        client.patch(f"/api/admin/environments/{env}", json={"status": "disabled"}).status_code
+        == 200
+    )
+    assert client.get(f"/api/environments/{env}/targets").status_code == 404
+
+    assert (
+        client.patch(f"/api/admin/environments/{env}", json={"status": "active"}).status_code == 200
+    )
+    asyncio.run(add_user(factory, auth_system[2], "researcher-lab@example.invalid", "researcher"))
+    other = client.post(
+        "/api/auth/login",
+        json={"email": "researcher-lab@example.invalid", "password": "synthetic user password 4!"},
+    )
+    assert other.status_code == 200
+    client.headers["X-CSRF-Token"] = other.json()["csrf_token"]
+    assert client.post("/api/admin/environments", json={"name": "unauthorized"}).status_code == 403
+    assert client.get(f"/api/environments/{env}/targets").status_code == 404
+
+
 async def add_user(
     factory: async_sessionmaker, service: AuthenticationService, email: str, role_key: str
 ) -> str:
