@@ -18,6 +18,14 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 - **Limites:** não altera o escopo defensivo, não transforma a VPS em laboratório de alvos vulneráveis e não comprova egress da `lab_net`. Kali continua reservada à integração de laboratório e isolamento no escopo correspondente. Não declarar a VPS de produção nem a etapa aprovada com SCA/G1 pendentes.
 - **Evidência:** chave exclusiva e verificação estrita do host conhecido; Ubuntu 24.04.4 x86_64, Docker 29.6.1/Compose 5.3.0; testes backend/frontend, migrations, persistência e falhas de cache passaram. A comparação dos 12 containers anteriores não encontrou recriação/reinício. As imagens da VPS foram exportadas e verificadas por SHA-256 para SCA no Scout já autenticado no Windows, sem transferir credenciais Docker. Procedimento em `docs/VPS_INTEGRATION.md`.
 
+## ADR-021 — Cadastro fechado de alvos e laboratório separado (PROMPT 09)
+
+- **Estado:** aceita tecnicamente em 2026-12-29 por Codex no escopo autorizado pelo proprietário, após integração real e SCA final sem achados; publicação conforme gates registrados no status.
+- **Decisão:** cadastro administrativo por ownership; alvo referencia perfil do operador, sem host/URL livre; campanha requer autorização administrativa explícita. Resolvedor exige RBAC, ambiente/alvo ativos, vínculo da campanha, orçamento atômico em PostgreSQL e estado da política. Transporte fixa IP aprovado, compara peer, mantém verificação TLS e recusa redirects. Contrato de tarefa contém apenas UUIDs; nenhum worker foi criado.
+- **Laboratório:** projeto separado `authlab-lab-09`, rede dual stack interna com gateway isolated, sem portas publicadas. Juice Shop fixado por tag/digest com dados sintéticos e senhas aleatórias não exibidas; OpenSSH próprio com APKs fixados, conta bloqueada e sem login/forwarding. Não altera a aplicação anterior, credenciais ou firewall global. A autorização posterior do proprietário cobre estes alvos reais na VPS, substituindo a ausência de autorização registrada no handoff 08-B.
+- **Evidência/limites:** testes da API real/PostgreSQL, concorrência do orçamento, namespaces dos dois alvos e IPv4/IPv6 conforme `docs/LAB_SECURITY.md` e `docs/IMPLEMENTATION_STATUS.md`. Recusas do SSH são observadas sem desabilitar proteções. Não comprova isolamento em Kali/outros hosts, proteção contra escape de container ou produção. SCA/SBOM/gates não são inferidos do startup.
+- **Correção de dependências:** a imagem oficial Juice 20.5.0 ainda tinha achados. Adotou-se derivação explícita com Node/Alpine fixados, lock npm revisado, SQLite do fornecedor atualizado e substituição real de componentes sem manutenção; não houve exceção/supressão de scanner. Mantêm-se autenticação SQL, interface e armazenamento reais, com validação HTTP e seis testes dos adaptadores. Exercícios CTF dependentes das bibliotecas inseguras não são preservados. Detalhes em `lab/juice-shop/HARDENING.md`.
+
 ## ADR-001 — Separação modular API, persistência, fila e workers
 
 - **Estado:** Proposta, derivada do plano.
@@ -28,7 +36,7 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 
 ## ADR-002 — Identificador interno e allowlist de alvos
 
-- **Estado:** Proposta de segurança de alta prioridade, consistente com o plano.
+- **Estado:** implementada e aceita tecnicamente no PROMPT 09, em 2026-12-29, revisão Codex no escopo autorizado. Evidência real na VPS autorizada; Kali permanece pendente.
 - **Proposta:** tarefa recebe ID interno de alvo; API e worker revalidam cadastro, estado, protocolo, porta e escopo. Não aceitar URL arbitrária.
 - **Questões:** fonte de resolução, DNS pinning, IPv4/IPv6, redirects, política de destino privado/público e mudança de IP precisam de especificação.
 - **Aceite:** testes negativos de SSRF, rebinding simulado e redirects proibidos; isolamento real validado na Kali.

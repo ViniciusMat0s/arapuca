@@ -1,0 +1,78 @@
+# Separate authorized synthetic laboratory. Never merge into the application project.
+name: authlab-lab-09
+x-hardening: &hardening
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 192
+  cpus: 0.75
+  mem_limit: 768m
+  dns: [127.0.0.1]
+  volumes:
+    - ./resolv.conf:/etc/resolv.conf:ro
+
+services:
+  juice-shop:
+    <<: *hardening
+    image: distributed-authlab-juice-shop:20.5.0-09-fixed
+    build:
+      context: ..
+      dockerfile: lab/juice-shop/Dockerfile
+    user: "65532:65532"
+    environment:
+      NODE_ENV: production
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,uid=65532,gid=65532
+      - /juice-shop/data:rw,noexec,nosuid,size=64m,uid=65532,gid=65532
+      - /juice-shop/logs:rw,noexec,nosuid,size=16m,uid=65532,gid=65532
+      - /juice-shop/ftp:rw,noexec,nosuid,size=32m,uid=65532,gid=65532
+      - /juice-shop/.well-known:rw,noexec,nosuid,size=1m,uid=65532,gid=65532
+      - /juice-shop/frontend/dist/frontend:rw,noexec,nosuid,size=64m,uid=65532,gid=65532
+      - /juice-shop/encryptionkeys:rw,noexec,nosuid,size=1m,uid=65532,gid=65532
+    networks:
+      lab_net:
+        ipv4_address: 10.253.91.10
+        ipv6_address: fd73:6175:7468:9::10
+    healthcheck:
+      test: [CMD, /nodejs/bin/node, -e, "require('http').get('http://127.0.0.1:3000/',r=>{r.resume();process.exit(r.statusCode===200?0:1)}).on('error',()=>process.exit(1))"]
+      interval: 10s
+      timeout: 4s
+      start_period: 60s
+      retries: 12
+
+  synthetic-ssh:
+    <<: *hardening
+    image: distributed-authlab-openssh:10.6_p2-r0-09
+    build:
+      context: ..
+      dockerfile: lab/openssh/Dockerfile
+    user: "10001:10001"
+    mem_limit: 128m
+    cpus: 0.25
+    pids_limit: 32
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001
+    networks:
+      lab_net:
+        ipv4_address: 10.253.91.11
+        ipv6_address: fd73:6175:7468:9::11
+    healthcheck:
+      test: [CMD, nc, -z, -w, "2", "127.0.0.1", "2222"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
+
+networks:
+  lab_net:
+    internal: true
+    enable_ipv6: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+    ipam:
+      config:
+        - subnet: 10.253.91.0/24
+        - subnet: fd73:6175:7468:9::/64

@@ -1,0 +1,18 @@
+# AuthLab variant of OWASP Juice Shop 20.5.0
+
+This is a laboratory derivative of the pinned upstream application, not the unmodified OWASP image or a production service. The upstream compiled application, interface and native SQL authentication remain real. No replacement login server, fake worker or scanner exception is used.
+
+The original image's known dependency vulnerabilities are addressed by a new dependency installation and clean runtime:
+
+- Node 24.24.0 and Alpine 3.25.1 are pinned by index digest. Complete runtime/build APK versions are in `apk.lock`/`build-apk.lock`.
+- The reviewed production manifest and `package-lock.json` fix direct dependencies and overrides. Installation uses `npm ci --ignore-scripts --omit=dev`; the SQLite native binding is compiled explicitly against patched Alpine SQLite 3.54.1. Build tooling and bundled obsolete SQLite sources stay out of the final image.
+- JWT libraries are updated. Compatibility changes retain the request payload contract, restrict validation to RS256 and use a fresh 3072-bit key pair generated inside the container. No insecure key-size/algorithm option is enabled. CTF notification keys and synthetic account credentials are also generated at startup, never embedded or printed.
+- Unmaintained MarsDB is replaced by the maintained `@seald-io/nedb` datastore through a real collection adapter. Reads/inserts/updates/counts operate on independent in-memory collections. Executable query operators and prototype keys are refused; the three upstream `$where` lookups become typed field comparisons. Missing optional insert fields follow JSON serialization semantics, while queries remain strict.
+- The unmaintained JavaScript evaluator is removed. B2B data accepts bounded JSON only. Handlebars directly supplies the view engine, with escaping, prototype access disabled and paths confined to the views directory; the vulnerable hbs wrapper is not installed. File-type uses its maintained async API.
+- Intermediate source maps, dependency tests/examples and obsolete package-manifest backups are omitted from the runtime. The old upstream BOM is replaced with a fresh `npm sbom` inventory of the actual installed production tree. Dependency metadata is not renamed to disguise vulnerable versions; SCA uses the complete final image without severity/base filters.
+
+`harden.cjs` checks the exact shape of each upstream edit and aborts on drift. Compatibility/security tests cover real datastore CRUD, refusal of unsafe data, legitimate JWT sessions, safe rendering, the native SQLite version and file recognition. `validate-runtime.cjs` verifies real HTTP login, identity, reviews and order history using only the installation's synthetic identity, without printing passwords or tokens.
+
+CTF exercises that depend on obsolete libraries, executable data, legacy JWT behavior or removed source-only coding challenges are intentionally unavailable. This variant is for defensive authentication observations, not faithful reproduction of all Juice Shop exploitation challenges. Other intentional application weaknesses may remain: a clean package scan is not an application audit. Keep the separate private network and all restrictions in [LAB_SECURITY.md](../../docs/LAB_SECURITY.md).
+
+Upstream MIT notices, dependency licenses and Node's license accompany their files. AuthLab's own license still requires confirmation from its rights holder. Binary release/source-offer obligations remain subject to G4; no image is published by this procedure. Final image IDs, tests, SCA/SBOM and gates are recorded in [IMPLEMENTATION_STATUS.md](../../docs/IMPLEMENTATION_STATUS.md).

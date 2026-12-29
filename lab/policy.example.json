@@ -1,0 +1,24 @@
+{
+  "enabled": false,
+  "max_probes_per_campaign": 20,
+  "timeout_seconds": 3,
+  "max_response_bytes": 65536,
+  "profiles": {
+    "juice-shop": {
+      "host": "juice-shop",
+      "protocol": "http",
+      "port": 3000,
+      "enabled": true,
+      "addresses": ["10.253.91.10", "fd73:6175:7468:9::10"],
+      "networks": ["10.253.91.0/24", "fd73:6175:7468:9::/64"]
+    },
+    "synthetic-ssh": {
+      "host": "synthetic-ssh",
+      "protocol": "ssh",
+      "port": 2222,
+      "enabled": true,
+      "addresses": ["10.253.91.11", "fd73:6175:7468:9::11"],
+      "networks": ["10.253.91.0/24", "fd73:6175:7468:9::/64"]
+    }
+  }
+}
