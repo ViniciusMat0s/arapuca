@@ -2,6 +2,7 @@
 name = "distributed-authlab-backend"
 version = "0.1.0"
 description = "Defensive Distributed AuthLab API foundation"
+license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.15,<2",

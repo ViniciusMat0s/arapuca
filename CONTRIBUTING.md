@@ -1,5 +1,14 @@
 # Contributing
 
+## Licensing
+
+Project-owned source code is licensed under Apache-2.0; see `LICENSE` and `NOTICE`.
+Submit contributions only when you have authority to license them under the project's
+terms. Preserve third-party copyright/license notices and identify their origin.
+Do not apply the project's license to third-party code or assume that the entire
+container stack has a single license. This policy does not create a separate CLA or
+assert that unreviewed third-party material is cleared for redistribution.
+
 ## Project scope
 
 Contributions must follow the defensive limits in section 1.2 of `Distributed_AuthLab_Plano_Mestre_Codex.md`. Work is limited to owned, synthetic, or formally authorized lab environments. Do not add real credentials, real user data, arbitrary-target automation, or capabilities excluded by the plan.

@@ -149,13 +149,12 @@ Este arquivo registra contexto e estado das decisões. **Proposta não significa
 - **Questões:** host CI, branch protection, revisão obrigatória, licença e canal privado de vulnerabilidades.
 - **Aceite:** decisões aprovadas antes de publicação ou automação que dependa delas.
 
-## ADR-009 — Licença proposta
+## ADR-009 — Licença do código próprio
 
-- **Estado:** Proposta sujeita à confirmação do titular dos direitos; não aprovada.
-- **Proposta:** avaliar Apache-2.0 para distribuição pública.
-- **Contexto:** README informa que licença ainda não foi definida; o repositório não contém `LICENSE`.
-- **Risco/limite:** autoria, contribuições prévias e autoridade para licenciar não foram verificadas. Não adicionar o arquivo de licença nem afirmar que o projeto é Apache-2.0 até confirmação documentada.
-- **Aceite:** confirmação do titular e revisão de contribuições/direitos; então atualizar README, licença e política de contribuição.
+- **Estado:** aceita pelo titular em 2027-01-02. Na conversa, o proprietário confirmou titularidade/autoridade, autorizou Apache-2.0 para o código próprio e informou o nome público **Vinicius Matos**. A decisão se baseia nessa declaração; não se apresenta como parecer jurídico independente ou auditoria externa de autoria.
+- **Decisão:** aplicar o texto canônico Apache License 2.0 em `LICENSE`, aviso em `NOTICE`, README, política de contribuição e metadados dos projetos. Fonte oficial: https://www.apache.org/licenses/LICENSE-2.0.txt ; SHA-256 do texto obtido: `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`.
+- **Escopo:** código próprio. Dependências/artefatos derivados mantêm licenças/avisos próprios, incluindo AsyncSSH EPL-2.0 OR GPL-2.0-or-later e pacotes de containers. Não reetiquetar terceiros como Apache nem apagar seus avisos. Inventário em `CONTAINER_LICENSES.md`; redistribuição binária/G4 continua com aceite próprio.
+- **Consequências:** a pendência histórica de escolha da licença do código próprio está resolvida. Isso não conclui produção, funcionalidades futuras, auditoria final ou release. Contribuições novas exigem autoridade para sua submissão e preservação de direitos de terceiros.
 
 ## ADR-010 — Bootstrap do primeiro administrador
 

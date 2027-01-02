@@ -372,7 +372,10 @@ ARAPUCA is being built incrementally, focusing on a secure foundation, modularit
 
 ## License
 
-The license has not yet been defined and must be selected before public distribution. Until a `LICENSE` file is added to the repository, do not assume that the code is released under an open-source license.
+Project-owned source code is licensed under the [Apache License, Version 2.0](LICENSE).
+Copyright 2026–2027 Vinicius Matos. See [NOTICE](NOTICE).
+
+Third-party components retain their respective licenses and notices; this grant does not relicense dependencies or container contents. See [the dependency inventory](docs/CONTAINER_LICENSES.md). Source licensing does not constitute production approval or a published binary release.
 
 ---
 
