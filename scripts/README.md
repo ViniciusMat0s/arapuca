@@ -11,3 +11,12 @@ Não exibe env/inspect bruto ou segredos. O projeto e seus secrets precisam ter 
 preparados conforme `docs/WEB_ENGINE.md`; o script não implanta nem reinicia serviços.
 Suíte backend: `cd backend` e `python -m pytest -q`. PostgreSQL opt-in usa banco
 exclusivo, como documentado; sem instalação correspondente fica SKIP explícito.
+
+## Validação do Network Engine — PROMPT 11
+
+Na instalação privada Linux, `python3 scripts/validate-network-runtime.py` verifica
+somente `authlab-network-11`: três serviços reais, hardening, redes/portas, egress
+no namespace do OpenSSH, DNS fechado, controles positivos IPv4/IPv6 e recusa de
+operação/configuração inválidas. Não imprime env, chaves ou logs brutos.
+`docs/NETWORK_ENGINE.md` descreve os contratos, secret store, testes opt-in e limites.
+Não há conectores FTP/RDP executáveis nem worker.

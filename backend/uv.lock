@@ -180,6 +180,19 @@ wheels = [
 ]
 
 [[package]]
+name = "asyncssh"
+version = "2.26.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/49/e0/d1bda557cf1f41d443f62c50703dfb4bb4bc17294c1f21bf7c018aa57988/asyncssh-2.26.0.tar.gz", hash = "sha256:c6217b498d3471406abbc4a72714d987d524b71f9440d7ef16852576704d5025", size = 761788, upload-time = "2026-12-30T22:26:51.941Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1c/4e/2b4e15c9c0b062076e3d1cce7005069b90c4a6070f3dedab179c33b146f9/asyncssh-2.26.0-py3-none-any.whl", hash = "sha256:67b01cc10c41b6232c64b14614f33ccc33899748b98a690c4968aa6eec8fc430", size = 450139, upload-time = "2026-12-30T22:26:50.155Z" },
+]
+
+[[package]]
 name = "bandit"
 version = "1.9.4"
 source = { registry = "https://pypi.org/simple" }
@@ -680,6 +693,7 @@ dependencies = [
     { name = "alembic" },
     { name = "argon2-cffi" },
     { name = "asyncpg" },
+    { name = "asyncssh" },
     { name = "cryptography" },
     { name = "fastapi" },
     { name = "h11" },
@@ -708,6 +722,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.15,<2" },
     { name = "argon2-cffi", specifier = ">=23.1,<26" },
     { name = "asyncpg", specifier = ">=0.30,<1" },
+    { name = "asyncssh", specifier = "==2.26.0" },
     { name = "cryptography", specifier = ">=50,<52" },
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "h11", specifier = "==0.16.0" },

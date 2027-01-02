@@ -15,11 +15,13 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.lab import router as lab_router
+from app.api.network_audit import router as network_audit_router
 from app.api.web_engine import router as web_engine_router
 from app.core.config import Settings, get_settings
 from app.core.database import database_connect_args
 from app.core.health import DependencyReadiness, ReadinessChecker
 from app.core.logging import configure_logging
+from app.engines.network.credential_store import MountedLabSecretStore
 from app.engines.web.client import WebEngine
 from app.services.authentication import AuthenticationService
 from app.services.lab_policy import load_policy
@@ -95,10 +97,12 @@ def create_app(
     application.state.auth_service = authentication
     application.state.lab_policy = load_policy(config.lab_policy_file)
     application.state.web_engine = WebEngine(application.state.lab_policy)
+    application.state.network_secrets = MountedLabSecretStore(config.network_secrets_dir)
 
     health_router = APIRouter()
     business_router = APIRouter()
     business_router.include_router(web_engine_router)
+    business_router.include_router(network_audit_router)
 
     @health_router.get("/live", tags=["health"])
     async def live() -> dict[str, str]:

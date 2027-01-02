@@ -1,0 +1,118 @@
+# Dedicated API/PostgreSQL/OpenSSH inspection lab. No published ports or workers.
+name: authlab-network-11
+x-hardening: &hardening
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 96
+  cpus: 1.0
+  mem_limit: 768m
+
+services:
+  postgres:
+    <<: *hardening
+    image: distributed-authlab-postgres:17.12-08b
+    user: "70:70"
+    group_add: ["10001"]
+    environment:
+      POSTGRES_USER: authlab
+      POSTGRES_DB: authlab_network_test
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    secrets: [db_password]
+    volumes: [network_test_pg:/var/lib/postgresql/data]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /run/postgresql:rw,noexec,nosuid,size=16m,uid=70,gid=70,mode=3777
+    networks: [audit_control]
+    healthcheck:
+      test: [CMD, pg_isready, -U, authlab, -d, authlab_network_test]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  ssh-audit:
+    <<: *hardening
+    image: distributed-authlab-openssh:10.6_p2-r0-11
+    user: "10001:10001"
+    pids_limit: 32
+    cpus: 0.25
+    mem_limit: 128m
+    dns: [127.0.0.1]
+    secrets: [ssh_host_key, ssh_authorized_key]
+    volumes: ["./resolv.conf:/etc/resolv.conf:ro"]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001"]
+    networks:
+      audit_net:
+        ipv4_address: 10.253.92.10
+        ipv6_address: fd73:6175:7468:b::10
+    healthcheck:
+      test: [CMD, nc, -z, -w, "2", "127.0.0.1", "2222"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  network-api:
+    <<: *hardening
+    image: distributed-authlab-backend:11-candidate
+    environment:
+      AUTHLAB_ENVIRONMENT: test
+      AUTHLAB_DATABASE_URL: postgresql+asyncpg://authlab@postgres:5432/authlab_network_test
+      AUTHLAB_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+      AUTHLAB_SECRETS_DIR: /run/secrets
+      AUTHLAB_LAB_POLICY_FILE: /run/authlab/network-policy.json
+      AUTHLAB_NETWORK_SECRETS_DIR: /run/authlab/ssh-credentials
+    secrets:
+      - db_password
+      - source: auth_encryption_key
+        target: AUTHLAB_AUTH_ENCRYPTION_KEY
+    volumes:
+      - ../../network-policy.json:/run/authlab/network-policy.json:ro
+      - ../secrets/ssh-credentials:/run/authlab/ssh-credentials:ro
+    extra_hosts:
+      - "ssh-audit=10.253.92.10"
+      - "ssh-audit=fd73:6175:7468:b::10"
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    networks: [audit_control, audit_net]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      ssh-audit:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  audit_control:
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  audit_net:
+    internal: true
+    enable_ipv6: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+      com.docker.network.bridge.gateway_mode_ipv6: isolated
+    ipam:
+      config:
+        - subnet: 10.253.92.0/24
+        - subnet: fd73:6175:7468:b::/64
+
+volumes:
+  network_test_pg:
+
+secrets:
+  db_password:
+    file: ../secrets/db_password.txt
+  auth_encryption_key:
+    file: ../secrets/auth_encryption_key.txt
+  ssh_host_key:
+    file: ../secrets/ssh_host_key
+  ssh_authorized_key:
+    file: ../secrets/ssh_authorized_key

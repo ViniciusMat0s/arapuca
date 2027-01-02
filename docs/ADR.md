@@ -2,6 +2,14 @@
 
 Este arquivo registra contexto e estado das decisões. **Proposta não significa aprovação.** Decisões só mudam para “Aceita” quando houver responsável, data, alternativas avaliadas e consequência registrada. Nenhuma decisão técnica listada abaixo está aprovada apenas por aparecer no plano.
 
+## ADR-023 — Adaptador SSH com capability por IDs e comandos fechados (PROMPT 11)
+
+- **Estado:** aceita tecnicamente por revisão Codex em 2027-01-02 após suíte Windows/Linux, testes OpenSSH/PostgreSQL reais, isolamento e SCA sem achados. Não é auditoria independente nem aceite de produção.
+- **Decisão:** ABC async com retornos/erros tipados e interfaces NetworkAccess/LabSecretStore, desacoplada de DB/orquestrador. Backend centraliza RBAC/ownership/campanha, perfil fechado e quota atômica de ambiente/campanha; adaptador só recebe IDs/capabilities. Uma chave e uma conexão por operação, sem retry, senha ou credenciais alternativas; host pin provisionado independentemente, DNS/IP/peer validados.
+- **Laboratório:** novo OpenSSH em projeto privado separado, chave/account sintéticos exclusivos, ForceCommand e duas operações de leitura sanitizada. Preserva OpenSSH banner-only anterior, chaves do operador/assinatura e serviços existentes. Raw logs ficam efêmeros no serviço; só controles/contadores limitados entram em evidências.
+- **Alternativas:** shell/SSH remoto arbitrário e subprocesso SSH usando config/agente do operador rejeitados. AsyncSSH 2.26.0 fixado para I/O async e streaming; licença declarada EPL-2.0 OR GPL-2.0-or-later registrada, sem inferir licença final/redistribuição do AuthLab. FTP/RDP somente contratos/ameaças/aceite documentados, sem conectores vazios.
+- **Aceite:** suíte nativa Windows/Linux, integração OpenSSH/PostgreSQL reais, configuração inválida, timeout, host pin inválido, negação de auth sem repetição, sanitização, quotas, lint/tipos/SAST/SCA e preservação conferidos. Detalhes e limitações em `NETWORK_ENGINE.md`; evidências/gates em `IMPLEMENTATION_STATUS.md`. Outros protocolos/hosts e produção permanecem fora do aceite.
+
 ## ADR-022 — Motor Web de observação por IDs e redução de evidências (PROMPT 10)
 
 - **Estado:** aceita tecnicamente por revisão Codex em 2027-01-02, no escopo autorizado da seção 15, após testes Windows/Linux/PostgreSQL e SCA sem achados. Não equivale a revisão humana independente ou aceite de produção.

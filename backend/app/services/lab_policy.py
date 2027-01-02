@@ -60,6 +60,7 @@ class TargetProfile(BaseModel):
 
     web_scenarios: tuple[Scenario, ...] = (Scenario.LANDING, Scenario.SESSION)
     web_redirect_limit: int = Field(default=0, ge=0, le=2)
+    ssh_secret_id: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9-]{0,63}$")
 
     @model_validator(mode="after")
     def validate_destination(self) -> "TargetProfile":
@@ -100,6 +101,9 @@ class LabPolicy(BaseModel):
     web_enabled: bool = False
     web_max_requests_per_environment: int = Field(default=100, ge=1, le=100)
     web_min_interval_seconds: float = Field(default=1, ge=1, le=5)
+    network_enabled: bool = False
+    network_min_interval_seconds: float = Field(default=1, ge=1, le=5)
+    network_max_requests_per_environment: int = Field(default=100, ge=1, le=100)
     profiles: dict[str, TargetProfile] = Field(default_factory=dict)
 
     @model_validator(mode="after")
