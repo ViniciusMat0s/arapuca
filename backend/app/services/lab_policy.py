@@ -9,6 +9,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.engines.web.models import Scenario
+
 Address = ipaddress.IPv4Address | ipaddress.IPv6Address
 Network = ipaddress.IPv4Network | ipaddress.IPv6Network
 PRIVATE = tuple(
@@ -56,6 +58,9 @@ class TargetProfile(BaseModel):
     networks: tuple[str, ...] = Field(min_length=1, max_length=8)
     enabled: bool = False
 
+    web_scenarios: tuple[Scenario, ...] = (Scenario.LANDING, Scenario.SESSION)
+    web_redirect_limit: int = Field(default=0, ge=0, le=2)
+
     @model_validator(mode="after")
     def validate_destination(self) -> "TargetProfile":
         try:
@@ -92,6 +97,9 @@ class LabPolicy(BaseModel):
     max_probes_per_campaign: int = Field(default=20, ge=1, le=100)
     timeout_seconds: float = Field(default=3, ge=0.1, le=5)
     max_response_bytes: int = Field(default=4096, ge=64, le=65536)
+    web_enabled: bool = False
+    web_max_requests_per_environment: int = Field(default=100, ge=1, le=100)
+    web_min_interval_seconds: float = Field(default=1, ge=1, le=5)
     profiles: dict[str, TargetProfile] = Field(default_factory=dict)
 
     @model_validator(mode="after")

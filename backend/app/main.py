@@ -15,10 +15,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.admin import router as admin_router
 from app.api.auth import router as auth_router
 from app.api.lab import router as lab_router
+from app.api.web_engine import router as web_engine_router
 from app.core.config import Settings, get_settings
 from app.core.database import database_connect_args
 from app.core.health import DependencyReadiness, ReadinessChecker
 from app.core.logging import configure_logging
+from app.engines.web.client import WebEngine
 from app.services.authentication import AuthenticationService
 from app.services.lab_policy import load_policy
 from app.services.rate_limit import InMemoryRateLimiter, RedisRateLimiter
@@ -74,6 +76,7 @@ def create_app(
         try:
             yield
         finally:
+            await application.state.web_engine.aclose()
             await readiness.close()
             if engine is not None:
                 await engine.dispose()
@@ -91,9 +94,11 @@ def create_app(
     )
     application.state.auth_service = authentication
     application.state.lab_policy = load_policy(config.lab_policy_file)
+    application.state.web_engine = WebEngine(application.state.lab_policy)
 
     health_router = APIRouter()
     business_router = APIRouter()
+    business_router.include_router(web_engine_router)
 
     @health_router.get("/live", tags=["health"])
     async def live() -> dict[str, str]:

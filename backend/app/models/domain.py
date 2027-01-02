@@ -31,6 +31,10 @@ class Environment(CreatedAtMixin, Base):
     )
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     status: Mapped[str] = mapped_column(String(24), nullable=False, server_default=text("'active'"))
+    web_request_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, server_default=text("0")
+    )
+    web_next_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     __table_args__ = (
         UniqueConstraint("owner_user_id", "name", name="uq_environments_owner_name"),
         CheckConstraint("status IN ('active', 'disabled')", name="environment_status"),

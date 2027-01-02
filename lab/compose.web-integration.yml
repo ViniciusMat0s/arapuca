@@ -1,0 +1,81 @@
+# Dedicated PROMPT 10 API/database. No ports, no worker, no changes to the operator app.
+name: authlab-web-10
+x-hardening: &hardening
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 96
+  cpus: 1.0
+  mem_limit: 768m
+
+services:
+  postgres:
+    <<: *hardening
+    image: distributed-authlab-postgres:17.12-08b
+    user: "70:70"
+    group_add: ["10001"]
+    environment:
+      POSTGRES_USER: authlab
+      POSTGRES_DB: authlab_web_test
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      PGDATA: /var/lib/postgresql/data/pgdata
+    secrets: [db_password]
+    volumes: [web_test_pg:/var/lib/postgresql/data]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+      - /run/postgresql:rw,noexec,nosuid,size=16m,uid=70,gid=70,mode=3777
+    networks: [web_control]
+    healthcheck:
+      test: [CMD, pg_isready, -U, authlab, -d, authlab_web_test]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  web-api:
+    <<: *hardening
+    image: distributed-authlab-backend:10-candidate
+    environment:
+      AUTHLAB_ENVIRONMENT: test
+      AUTHLAB_DATABASE_URL: postgresql+asyncpg://authlab@postgres:5432/authlab_web_test
+      AUTHLAB_DATABASE_PASSWORD_FILE: /run/secrets/db_password
+      AUTHLAB_SECRETS_DIR: /run/secrets
+      AUTHLAB_LAB_POLICY_FILE: /run/authlab/web-policy.json
+    secrets:
+      - db_password
+      - source: auth_encryption_key
+        target: AUTHLAB_AUTH_ENCRYPTION_KEY
+    volumes:
+      - ../../web-policy.json:/run/authlab/web-policy.json:ro
+    extra_hosts:
+      - "juice-shop=10.253.91.10"
+      - "juice-shop=fd73:6175:7468:9::10"
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=64m"]
+    networks: [web_control, approved_lab]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live',timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  web_control:
+    internal: true
+    driver: bridge
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  approved_lab:
+    external: true
+    name: authlab-lab-09_lab_net
+
+volumes:
+  web_test_pg:
+
+secrets:
+  db_password:
+    file: ../secrets/db_password.txt
+  auth_encryption_key:
+    file: ../secrets/auth_encryption_key.txt

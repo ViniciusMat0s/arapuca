@@ -1,1 +1,1 @@
-"""Protocol adapters are intentionally absent until authorized lab controls exist."""
+"""Defensive protocol engines, restricted to approved synthetic environments."""

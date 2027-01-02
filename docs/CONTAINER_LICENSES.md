@@ -1,5 +1,7 @@
 # Inventário técnico de licenças dos containers — 08-B
 
+Complemento PROMPT 10, 2027-01-02: backend `10-candidate` mantém as 34 distribuições de runtime do lock anterior; h11 **0.16.0**, já transitivo, agora é dependência direta exata. [Metadados oficiais da versão](https://pypi.org/project/h11/0.16.0/) e `LICENSE.txt` declaram MIT. Hashes e versões transitivas não foram alterados. SPDX desta execução: backend 100 entradas/7 NOASSERTION, PostgreSQL 72/3, com complemento de revisão abaixo ainda aplicável. Nada foi reescrito para ocultar NOASSERTION. SCA dos dois IDs efetivos sem achados; isso não concede licença ao AuthLab nem autoriza distribuição binária/G4.
+
 Data: 2026-12-28. Escopo: integração privada Linux amd64, imagens construídas na VPS, distribuições Python instaladas e dependências de produção incorporadas aos assets frontend. Não concede licença ao AuthLab, não é parecer jurídico e não aprova redistribuição de imagens ou release. A licença do projeto continua dependente do titular (ADR-009).
 
 ## Inventário observado

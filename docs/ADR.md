@@ -2,6 +2,14 @@
 
 Este arquivo registra contexto e estado das decisões. **Proposta não significa aprovação.** Decisões só mudam para “Aceita” quando houver responsável, data, alternativas avaliadas e consequência registrada. Nenhuma decisão técnica listada abaixo está aprovada apenas por aparecer no plano.
 
+## ADR-022 — Motor Web de observação por IDs e redução de evidências (PROMPT 10)
+
+- **Estado:** aceita tecnicamente por revisão Codex em 2027-01-02, no escopo autorizado da seção 15, após testes Windows/Linux/PostgreSQL e SCA sem achados. Não equivale a revisão humana independente ou aceite de produção.
+- **Decisão:** reutilizar autorização/guard da fase 09, somente GETs de catálogo fechado, quotas persistidas compartilhadas de campanha e ambiente, relógio do banco, redirects zero por padrão e no máximo dois caminhos predefinidos na mesma origem. Sem credenciais ou alteração de origem. Cliente h11 com IP fixado/peer validado, timeout, framing/tamanho limitados e fechamento assíncrono.
+- **Alternativas:** HTTP client genérico com URL/redirect/proxy livres foi descartado por ampliar a fronteira SSRF; cookie store compartilhado persistente foi adiado para evitar persistência de segredo e acoplamento a futuros workers. Cookies sintéticos ficam isolados em memória, expiram e são revogados; outro processo/reinício falha fechado, sem reposição de quota.
+- **Evidência:** persistir somente status/sinais allowlisted e estrutura de JSON, sem strings/corpos/cookies/Authorization/PII. Resultado inclui análise, confiança explicada, evidências e limitações. 429 sozinho é inconclusivo; eficácia só no cenário de fixture com controles antes/depois e negações repetidas. Não se infere eficácia geral.
+- **Integração:** projeto privado próprio na VPS autorizada, API/PostgreSQL sem portas publicadas; sem migração do banco do operador, worker ou credenciais padrão. Dois testes PostgreSQL opt-in usam schemas efêmeros em banco exclusivo. Suíte, migrations reais, concorrência, SCA, scans e revisão registrados no status. Detalhes em `WEB_ENGINE.md`. Sessões distribuídas, outros hosts e release permanecem fora do aceite.
+
 ## ADR-000 — Desenvolvimento Windows nativo e serviços na VM Kali
 
 - **Estado:** Premissa operacional vigente (instrução do projeto, 2026-12-26); detalhes de implementação pendentes.
